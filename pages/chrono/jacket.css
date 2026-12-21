@@ -1,0 +1,63 @@
+/* The publication raster is 640 × 1024. The two studies share the same type grid. */
+.chrono-jacket {
+  box-sizing: border-box;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) 45% auto;
+  gap: 28px;
+  width: 100vw;
+  height: 100vh;
+  padding: 44px;
+  overflow: hidden;
+  color: var(--on-accent, white);
+  background: var(--accent, #1d51f6);
+  font-family: var(--font, sans-serif);
+}
+.chrono-jacket header, .chrono-jacket footer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 21px;
+  font-weight: 630;
+}
+.chrono-jacket header i {
+  width: .85em;
+  height: .85em;
+  border: 2px solid currentColor;
+  background: linear-gradient(135deg, transparent 45%, currentColor 46% 54%, transparent 55%);
+}
+.chrono-jacket h1 {
+  align-self: stretch;
+  min-height: 0;
+  margin: 8px 0 0;
+  font: 730 76px/1.03 var(--font-heading, sans-serif);
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.chrono-jacket:lang(zh) h1 { letter-spacing: -.025em; line-height: 1.15; }
+.chrono-jacket footer {
+  justify-content: space-between;
+  padding-block-start: 16px;
+  border-top: 1px solid currentColor;
+  font-size: 18px;
+  font-weight: 500;
+}
+.jacket-art {
+  margin-inline: -44px;
+  background: repeating-radial-gradient(ellipse at 100% 100%, transparent 0 17px, currentColor 18px 24px, transparent 25px 33px);
+  transform: skewY(-8deg) scale(1.06);
+}
+.chrono-jacket.folded {
+  color: var(--chrono-fg, white);
+  background: var(--panel-raised, #1b1d22);
+}
+.folded .jacket-art {
+  color: var(--text-accent, #7691ff);
+  margin-inline: 0;
+  transform: none;
+  background:
+    repeating-linear-gradient(47deg, transparent 0 17px, currentColor 18px 25px, transparent 26px 34px) left / 50% 100% no-repeat,
+    repeating-linear-gradient(-47deg, transparent 0 17px, currentColor 18px 25px, transparent 26px 34px) right / 50% 100% no-repeat;
+}

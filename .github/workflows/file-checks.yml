@@ -1,0 +1,149 @@
+name: Template file checks
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [dev, main]
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Full base commit OID (omit only with initial)
+        type: string
+      candidate:
+        description: Full candidate commit OID
+        required: true
+        type: string
+      initial:
+        description: Explicit parentless initial inventory
+        default: false
+        required: true
+        type: boolean
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: book-file-checks-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  native:
+    if: ${{ !(false && github.event.pull_request.draft) && github.event.deleted != true }}
+    name: Native file checks
+    uses: ./.github/workflows/native-file-checks.yml
+
+  plan:
+    name: Select standalone book tests
+    if: github.event.deleted != true && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    outputs:
+      active: ${{ steps.plan.outputs.active }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      attempt: ${{ steps.plan.outputs.attempt }}
+      digest: ${{ steps.plan.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.inputs.candidate || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: plan
+        env:
+          CHRONO_WORKFLOW_REVISION: ${{ github.workflow_sha }}
+          PYTHONPATH: tools
+        shell: bash
+        run: |
+          if [[ -f tools/ci/file_shards.py ]]; then
+            python3 -m ci.file_shards plan --file "$RUNNER_TEMP/plan.json"
+          else
+            echo 'active=false' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-artifact@v7
+        if: steps.plan.outputs.active == 'true'
+        with:
+          name: book-plan-${{ steps.plan.outputs.attempt }}
+          path: ${{ runner.temp }}/plan.json
+          if-no-files-found: error
+          retention-days: 1
+
+  shard:
+    name: Book test shard (${{ matrix.shard }})
+    needs: plan
+    if: needs.plan.outputs.active == 'true'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.inputs.candidate || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: book-plan-${{ needs.plan.outputs.attempt }}
+          path: ${{ runner.temp }}/book-plan
+      - uses: ./.github/actions/setup
+        with:
+          browsers: ${{ matrix.browser && 'true' || 'false' }}
+          fonts: 'false'
+          mdbook: ${{ matrix.mdbook && 'true' || 'false' }}
+      - name: Execute assigned book tests
+        env:
+          PYTHONPATH: tools
+          PLAN_DIGEST: ${{ needs.plan.outputs.digest }}
+          SHARD: ${{ matrix.shard }}
+        run: python3 -m ci.file_shards run --file "$RUNNER_TEMP/book-plan/plan.json" --shard "$SHARD" --directory "$RUNNER_TEMP/book-results"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: book-shard-${{ needs.plan.outputs.attempt }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/book-results
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+  check:
+    name: check
+    needs: [native, plan, shard]
+    if: always() && !(false && github.event.pull_request.draft) && github.event.deleted != true
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require native result and assigned shard jobs
+        env:
+          NATIVE: ${{ needs.native.result }}
+          PLAN: ${{ needs.plan.result }}
+          ACTIVE: ${{ needs.plan.outputs.active }}
+          SHARDS: ${{ needs.shard.result }}
+        shell: bash
+        run: |
+          [[ "$NATIVE" == success ]]
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            [[ "$PLAN" == skipped && "$SHARDS" == skipped ]]
+          else
+            [[ "$PLAN" == success ]]
+            case "$ACTIVE:$SHARDS" in true:success|false:skipped) ;; *) exit 1 ;; esac
+          fi
+      - uses: actions/checkout@v7
+        if: needs.plan.outputs.active == 'true'
+        with:
+          ref: ${{ github.event.inputs.candidate || github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        if: needs.plan.outputs.active == 'true'
+        with:
+          name: book-plan-${{ needs.plan.outputs.attempt }}
+          path: ${{ runner.temp }}/book-plan
+      - uses: actions/download-artifact@v8
+        if: needs.plan.outputs.active == 'true'
+        with:
+          pattern: book-shard-${{ needs.plan.outputs.attempt }}-*
+          path: ${{ runner.temp }}/book-reports
+      - name: Verify each planned result on the fixed inputs
+        if: needs.plan.outputs.active == 'true'
+        env:
+          PYTHONPATH: tools
+          PLAN_DIGEST: ${{ needs.plan.outputs.digest }}
+        run: python3 -m ci.file_shards collect --file "$RUNNER_TEMP/book-plan/plan.json" --directory "$RUNNER_TEMP/book-reports"

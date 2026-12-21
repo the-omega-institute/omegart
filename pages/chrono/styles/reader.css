@@ -1,0 +1,75 @@
+/* Apply the house design to mdBook's default screen theme. */
+html.navy {
+  --sidebar-target-width: 278px;
+  --content-max-width: 730px;
+  --sidebar-bg: var(--panel);
+  --tr-sigma: var(--tr-ink);
+  --tr-cut: none;
+  --tr-glow: none;
+  --tr-read-size: 1.75rem;
+  --tr-read-leading: 1.8;
+  --menu-bar-height: 60px;
+
+  & #mdbook-menu-bar { background: var(--bg); backdrop-filter: none; box-shadow: none; }
+  & .menu-title { font: 650 1.55rem/1.2 var(--font); letter-spacing: -.015em; }
+  & .tr-langs, & .tr-menu-verified { font-family: var(--font); letter-spacing: .025em; }
+  & .tr-lang { padding: 6px 8px; }
+  & .tr-lang.is-current { color: var(--on-accent); background: var(--accent); box-shadow: none; }
+  & .sidebar .sidebar-scrollbox { padding: 20px 16px; }
+  & .tr-side-brand {
+    padding-bottom: 18px; margin-bottom: 18px; align-items: center; justify-content: start;
+    font: 650 1.25rem var(--font); letter-spacing: .015em;
+  }
+  & .tr-side-brand::before {
+    content: ''; width: .85em; height: .85em; flex: none; border: 1px solid var(--accent);
+    background: linear-gradient(135deg, transparent 45%, var(--accent) 46% 54%, transparent 55%);
+  }
+  & .tr-side-code { color: var(--fg); }
+  & .tr-side-version { margin-inline-start: auto; }
+  & .chapter li.chapter-item { margin: 0; }
+  & .chapter-link-wrapper { padding: .45em .6em; border-radius: 2px; }
+  & .chapter-link-wrapper:has(a.active) { background: var(--panel-raised); }
+  & .chapter li a.active { color: var(--fg); font-weight: 650; text-shadow: none; }
+  & .chapter li a.active::before { background: var(--accent); }
+  & .on-this-page { margin-block: .5em 1em; }
+  & .content main :is(h1,h2,h3,h4,h5,h6) { color: var(--fg); text-wrap: balance; letter-spacing: -.025em; }
+  & .content main h1 {
+    margin: 0 0 .52em; padding: 0; border: 0; background: none; text-shadow: none;
+    font: 740 clamp(3.2rem, 4.8vw, 6.3rem)/1.04 var(--font-heading); letter-spacing: -.045em;
+  }
+  & .content main h1:first-child { margin-top: clamp(32px, 6vw, 82px); }
+  & .content main h1::before {
+    content: ''; display: block; width: 36px; height: 4px; background: var(--accent); margin-bottom: .48em;
+  }
+  & .content main h2 { margin-top: 2.1em; font: 680 2.8rem/1.22 var(--font-heading); }
+  & .content main h2::before, & .tr-env::after { display: none; }
+  & .content main a.header { color: inherit; }
+  & .content main h1 + p { color: var(--muted); font-size: 1.08em; }
+  & .content main p { text-align: start; }
+  & .tr-env {
+    margin: 1.6em 0; padding: 1.05em 1.3em; border: 1px solid var(--line);
+    border-top: 2px solid var(--tr-env-accent); background: var(--panel);
+  }
+  & .tr-env::before { display: none; }
+  & .tr-env-head { align-items: baseline; gap: .3em .6em; }
+  & .tr-env-label { font-size: .84em; letter-spacing: 0; }
+  & .tr-env-title { font-weight: 600; }
+  & .tr-badge { padding: .3em .48em; font-family: var(--font); font-size: 1.1rem; letter-spacing: .025em; }
+  & .tr-env-lean { border-top: 1px solid var(--line); }
+  & .tr-status-proof { background: transparent; border: 0; border-inline-start: 2px solid var(--line); }
+  & .content main table { border-collapse: collapse; }
+  & .content main th, & .content main td { padding: .48em .72em; }
+  & .content main th { color: var(--fg); background: var(--panel-raised); }
+  & .content main blockquote { border-inline-start: 2px solid var(--accent); }
+  & .nav-chapters, & .mobile-nav-chapters { color: var(--muted); }
+  & .nav-chapters:hover, & .mobile-nav-chapters:hover { color: var(--text-accent); }
+}
+@media (max-width: 640px) {
+  html.navy {
+    --menu-bar-height: 52px; --tr-read-size: 1.65rem;
+    & .content main h1 { line-height: 1.1; }
+    & .content main h2 { font-size: 2.25rem; }
+    & .tr-env { padding: .9em 1em; }
+  }
+}
+html.navy .menu-title { align-self: center; }

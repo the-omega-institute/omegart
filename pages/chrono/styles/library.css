@@ -1,0 +1,150 @@
+/* The tbook shell contains the catalogue and book landing pages. */
+.shell {
+  --gutter: clamp(20px, 4vw, 52px);
+  width: min(100%, calc(1200px + 2 * var(--gutter)));
+  max-width: none;
+  padding-block: 0 32px;
+  gap: 0;
+
+  & main { gap: clamp(36px, 5vw, 72px); }
+  & .top { min-height: 66px; padding-block: 14px; }
+  & .logo, & .crumb { font-family: var(--font); letter-spacing: -.02em; }
+  & .logo { font-size: 16px; text-shadow: none; }
+  & .logo::before, & .logo::after, & .panel::after, & .hero-fx, & .hero::before,
+  & .book-hero .cover::before, & .book-hero .meta::before { display: none; }
+  & .brand::before {
+    content: ''; width: 14px; height: 14px; flex: none;
+    border: 1px solid var(--accent);
+    background: linear-gradient(135deg, transparent 46%, var(--accent) 47% 54%, transparent 55%);
+  }
+  & .crumb { border: 0; padding: 6px 0; font-size: 14px; }
+  & .status { gap: 8px 14px; }
+  & .top span.pill { display: none; } /* Counts and editions appear next to the books. */
+  & .top a.pill { border: 0; padding: 4px 0; font: 13px var(--font); }
+  & .langs a { font: 600 12px/1.4 var(--font); padding: 6px 10px; }
+  & .panel { clip-path: none; background: transparent; border: 0; }
+  & .hero { min-height: auto; padding-block: clamp(42px, 6vw, 88px) 0; }
+  & .hero-text {
+    display: grid; width: 100%; max-width: none; padding: 0;
+    grid-template-columns: minmax(0, 1.3fr) minmax(240px, .7fr);
+    grid-template-areas: "title key" "intro key"; gap: 18px clamp(32px, 8vw, 112px);
+    align-items: center;
+  }
+  & .hero h1 {
+    grid-area: title; align-self: end; margin: 0; max-width: 14ch;
+    font: 740 clamp(44px, 6.1vw, 86px)/1 var(--font-heading);
+    letter-spacing: -.05em;
+  }
+  & .hero .lede { grid-area: intro; align-self: start; color: var(--muted); font-size: 18px; max-width: 48ch; }
+  & .hero .sub { display: none; } /* The legend explains each evidence status. */
+  & .legend { grid-area: key; display: grid; gap: 0; margin: 0; border-top: 2px solid var(--accent); }
+  & .legend li { display: flex; flex-wrap: wrap; padding: 13px 0; border-bottom: 1px solid var(--line); gap: 5px 10px; }
+  & .legend li span[data-l] { flex: 1; }
+  & .k { border: 0; padding: 0; font-size: 11px; }
+  & .legend .k { min-width: 48px; }
+  & .sec-head { padding-block: 0 14px; margin: 0; border-bottom: 1px solid var(--line); }
+  & .sec-head h2, & .sec h2 {
+    font: 680 clamp(22px, 2.5vw, 34px)/1.18 var(--font-heading);
+    letter-spacing: -.035em; text-transform: none; color: var(--fg);
+  }
+  & .books { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 4vw, 56px); row-gap: 40px; padding-top: 24px; }
+  & .book {
+    grid-template-columns: 115px minmax(0, 1fr); align-content: start; align-items: start; gap: 16px 22px;
+    padding-bottom: 24px; border-bottom: 1px solid var(--line);
+  }
+  & .book .body, & .book-hero .meta { display: contents; }
+  & .book .cover-link {
+    grid-column: 1; grid-row: 1 / 5; display: block; padding: 0; background: transparent; border: 0;
+  }
+  & .book .cover-link img, & .book .cover-link .cover-css { width: 100%; border: 1px solid var(--line); }
+  & .book .code, & .book .subtitle, & .book h3, & .book .more { grid-column: 2; }
+  & .book .code, & .book-hero .kicker { color: var(--muted); font: 600 11px/1.5 var(--mono-font, monospace); letter-spacing: .05em; }
+  & .book h3 { font: 700 clamp(22px, 2.6vw, 35px)/1.08 var(--font-heading); letter-spacing: -.035em; }
+  & .book .subtitle { color: var(--muted); font-size: 14px; margin: 0; }
+  & .book .more { grid-row: 4; justify-content: start; }
+  & .book .desc, & .book .media-links, & .book .stats, & .book .eds { grid-column: 1 / -1; }
+  & .book .desc { font-size: 15px; }
+  & .stats { gap: 10px 24px; }
+  & .stat { border: 0; border-top: 1px solid var(--line); padding: 9px 0; min-width: min(74px, 100%); background: transparent; }
+  & .stat dd { font: 650 23px/1.15 var(--font-heading); text-shadow: none; }
+  & .stat dt { font: 12px var(--font); }
+  & .ed, & .ed.current { background: transparent; border: 0; border-top: 1px solid var(--line); padding: 10px 0; gap: 12px; }
+  & .ed-id { min-width: 42px; }
+  & .ed.current .ed-lang { color: var(--fg); }
+  & .btn, & .chip { font: 600 13px/1.3 var(--font); letter-spacing: 0; padding: 8px 10px; }
+  & .btn { border-color: var(--line); color: var(--fg); }
+  & .btn:hover, & .chip:hover { border-color: var(--text-accent); color: var(--text-accent); background: var(--panel); box-shadow: none; }
+  & .btn.solid, & .book .more .btn { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+  & .btn.solid:hover, & .book .more .btn:hover { filter: brightness(1.16); }
+  & .book-hero {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(190px, 28%);
+    grid-template-areas: "code cover" "name cover" "subtitle cover" "downloads cover" "description cover" "stats stats" "facts facts" "jump jump";
+    gap: 18px clamp(28px, 7vw, 100px); align-items: start;
+    padding-top: clamp(32px, 5vw, 68px); overflow: visible;
+  }
+  & .book-hero .cover { grid-area: cover; display: block; width: 100%; max-width: 288px; justify-self: end; margin: 0; padding: 0; background: none; border: 0; }
+  & .book-hero .cover img, & .book-hero .cover .cover-css { width: 100%; height: auto; box-shadow: none; border-color: var(--line); }
+  & .book-hero .kicker { grid-area: code; }
+  & .book-hero h1 { grid-area: name; font: 740 clamp(38px, 5.2vw, 72px)/1.03 var(--font-heading); letter-spacing: -.045em; }
+  & .book-hero .subtitle { grid-area: subtitle; font-size: clamp(16px, 2vw, 21px); color: var(--muted); }
+  & .book-hero .desc { grid-area: description; opacity: 1; color: var(--muted); font-size: 15px; }
+  & .book-hero .downloads { grid-area: downloads; min-width: 0; }
+  & .book-hero .stats { grid-area: stats; gap: 12px 24px; padding-top: 12px; }
+  & .book-hero .facts { grid-area: facts; }
+  & .facts div { border: 0; padding: 0; }
+  & .book-hero .meta > nav { grid-area: jump; }
+  & .jump { border-block: 1px solid var(--line); padding-block: 12px; font: 600 14px/1.6 var(--font); letter-spacing: 0; }
+  & .jump a { border: 0; }
+  & .cols, & .media { gap: clamp(22px, 4vw, 60px); }
+  & .sec { padding: 0; gap: 14px; }
+  & .toc a { padding: 11px 0; }
+  & .mcard { border: 1px solid var(--line); }
+  & .foot { margin-top: 48px; }
+}
+@media (max-width: 800px) {
+  .shell .books { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .shell {
+    & .top { gap: 6px 12px; }
+    & .top .brand { gap: 7px; }
+    & .top .brand:has(.crumb) .logo { display: none; }
+    & .hero-text { grid-template-columns: 1fr; grid-template-areas: "title" "intro" "key"; gap: 16px; }
+    & .hero h1 { font-size: clamp(40px, 12vw, 60px); }
+    & .hero .lede { font-size: 16px; }
+    & .legend { margin-top: 8px; }
+    & .legend li { padding: 8px 0; }
+    & .book { grid-template-columns: minmax(80px, 29%) minmax(0, 1fr); gap: 10px 16px; }
+    & .book-hero {
+      grid-template-columns: minmax(0, 1fr) minmax(72px, 24%);
+      grid-template-areas: "code cover" "name cover" "subtitle subtitle" "downloads downloads" "description description" "stats stats" "facts facts" "jump jump";
+      gap: 12px 16px;
+    }
+    & .book-hero h1 { font-size: clamp(30px, 8.6vw, 46px); }
+    & .book-hero .cover { align-self: start; }
+  }
+}
+
+.shell .book-actions {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px 20px;
+}
+.shell .book-actions > .btn { padding: 12px 18px; }
+.shell .book-actions > details { flex: 1 1 200px; }
+.shell .book-actions > details[open] { flex-basis: 100%; }
+.shell .book-actions > details > summary {
+  width: fit-content; color: var(--muted); cursor: pointer; font-size: 14px; padding-block: 6px;
+}
+.shell .book-actions > details > summary:hover { color: var(--fg); }
+.shell .book-actions > details .eds { margin-top: 8px; }
+.shell .book .ed.current { order: -1; }
+.shell :is(.cover-link, .cover) .cover-css {
+  padding: 10%; background: var(--accent); color: var(--on-accent); text-shadow: none;
+}
+.shell .cover-css::before {
+  inset: 52% 0 8%; transform: none; opacity: 1; border: 0;
+  background: repeating-radial-gradient(ellipse at 100% 100%, transparent 0 5%, currentColor 5.2% 6%, transparent 6.2% 8%);
+}
+.shell .cover-css::after { display: none; }
+.shell .cover-css :is(.c-code, .c-code b, .c-title, .c-stamp) { color: inherit; text-shadow: none; }
+.shell .cover-css .c-code { font: 650 5.5cqi var(--font); }
+.shell .cover-css .c-stamp { background: var(--panel); color: var(--tr-ok); box-shadow: none; transform: none; }

@@ -1,0 +1,97 @@
+# trureturing-books-template 的版本与托管范围。本文件本身由模板托管：`./tbook template update` 会整体替换它。
+# Template version and the set of paths the template manages. This file is itself managed.
+
+[template]
+name = "trureturing-books-template"
+repo = "the-omega-institute/trureturing-books-template"
+version = "2.0.19"
+# 模板发布 tag 的格式（`v<version>`）。
+tag_prefix = "v"
+
+[managed]
+draft_pr_workflows = [".github/workflows/ci.yml", ".github/workflows/file-checks.yml"]
+# 这些路径归模板所有：更新时整体同步（新增、修改、删除）。不要在下游直接改它们；
+# 需要改动时，用 skills/template-update 把改进回馈到模板仓库。
+paths = [
+  "tools/",
+  "theme/",
+  "templates/",
+  "skills/",
+  "docs/",
+  ".github/workflows/",
+  ".github/actions/",
+  ".github/ISSUE_TEMPLATE/",
+  ".github/pull_request_template.md",
+  "CONTRIBUTING.md",
+  # 只同步 Harness 的发行文件，宿主绑定和运行状态属于各检出。
+  # 模板维护主表；同目录的 filemap.project.json 属于下游。
+  ".chrono-harness/FILEMAP.json",
+  ".chrono-harness/ci/",
+  ".chrono-harness/config.json",
+  ".chrono-harness/config-linux-x86_64.json",
+  ".chrono-harness/config-macos-aarch64.json",
+  # 升级时按旧清单处理已改为按平台分发的判官登记。
+  ".chrono-harness/judges.json",
+  ".chrono-harness/judges-linux-x86_64.json",
+  ".chrono-harness/judges-macos-aarch64.json",
+  ".chrono-harness/projects.json",
+  ".chrono-harness/workflow.json",
+  ".chrono-harness/worktree.json",
+  ".chrono-harness/.gitignore",
+  ".chrono-harness/USAGE.md",
+  ".chrono-harness/check-template-host.sh",
+  ".chrono-harness/install-tools.sh",
+  ".chrono-harness/installer/fetch.sh",
+  ".chrono-harness/installer/request.json",
+  ".chrono-harness/pr-policy.json",
+  ".chrono-harness/rules.json",
+  ".chrono-harness/setup.sh",
+  ".chrono-harness/template-answers.yml",
+  # 旧发行的版本标记由更新器按清单移除。
+  ".chrono-harness/upstream-version",
+  ".chrono-harness/verification/",
+  ".config/mise/config.books.toml",
+  ".config/mise/conf.d/.gitignore",
+  ".config/mise/conf.d/books.toml",
+  ".config/mise/conf.d/chrono-harness.toml",
+  ".config/mise/conf.d/selected-chrono-harness.toml",
+  ".config/mise/conf.d/template-bootstrap.toml",
+  ".github/dependabot.yml",
+  ".github/roadmap.cjs",
+  ".claude/",
+  "CLAUDE.md",
+  "AGENTS.md",
+  "tbook",
+  "template.toml",
+  "template-manifest.json",
+  "requirements.txt",
+  "package.json",
+  "package-lock.json",
+  ".gitignore",
+  ".editorconfig",
+]
+# 下游所有、模板更新永不触碰的路径（仅作说明，并由 `./tbook template status` 展示）。
+owned = [
+  "template.d/",
+  "site.toml",
+  "trureturing.lock.json",
+  "books/",
+  "static/",
+  "i18n/",
+  "PROJECT.md",
+  "README.md",
+  "LICENSE",
+]
+# 托管路径中的例外：即使位于托管目录内，也属于下游。
+exclude = [
+  # 下游额外的 Issue 表单使用 local- 前缀。
+  ".github/ISSUE_TEMPLATE/local-",
+  # 下游自己的 skill 放在 skills/local-<name>/（前缀匹配），模板更新不会触碰。
+  "skills/local-",
+  # 为模板层预留的命名空间；每层只拥有与其名称对应的前缀。
+  "docs/layer-",
+  "skills/layer-",
+  ".github/workflows/layer-",
+  # 下游自己的文档放在 docs/project/。
+  "docs/project/",
+]

@@ -1,0 +1,60 @@
+# 书库站点配置（下游仓库所有；模板更新不会覆盖本文件）。
+# Site configuration (owned by the downstream repository; template updates never overwrite it).
+
+[site]
+# GitHub 仓库 owner/name。留空时 CI 用 GITHUB_REPOSITORY，本地用 git remote 推断。
+repo = ""
+# Pages 根地址（PDF/EPUB 中的外链用它拼绝对地址）。留空则由 repo 推断为 https://<owner>.github.io/<name>/。
+base_url = ""
+# 站点界面语言；第一个为默认语言。每本书可以只启用其中一部分。
+languages = ["en", "zh"]
+# 路径以仓库根目录为基准。自定义首页发布后，生成的书目位于 library/。
+homepage = "pages/chrono/home.html"
+# 样式表使用发布路径。此文件由 static/ 复制到站点根目录。
+stylesheet = "site-theme.css"
+# 在线阅读页在站点组装后加载同一份样式。
+post_build = ["python3", "pages/chrono/reader_theme.py"]
+# 在首页、书籍主页和 HTML 章节中提供 Nyx 助手。读者用自己的 NyxID 连接后可打字或启用语音通话。
+nyx_assistant = true
+# 设为 true 后，书籍与演示文稿 PDF 随 Release 发布，Pages 只提供 Release 附件链接。
+# pdf_release_only = true
+# 设为 true 后，EPUB 随 Release 发布，Pages 只提供 Release 附件链接。
+# epub_release_only = true
+# 开启后 Pages 实时绘制影片，完整 MP4 随书籍 Release 发布。
+# film_release_only = true
+
+[site.mounts]
+project = "pages/chrono/public"
+styles = "pages/chrono/styles"
+
+[site.title]
+zh = "Chrono Pages 图书目录"
+en = "Chrono Pages Library"
+
+[site.tagline]
+zh = "阅读区分 Lean 验证、书面证明与开放问题的示例专著"
+en = "Read sample monographs with Lean-verified results, written proofs and open questions"
+
+[trureturing]
+# 形式化代码所在仓库。Lean 验证结果必须引用这里已冻结的声明；书面证明另有 DOI 与形式化请求。
+repo = "the-omega-institute/trureturing"
+# `./tbook pin` 不带参数时跟随的分支。所钉的确切提交记录在 trureturing.lock.json。
+branch = "dev"
+
+[books]
+# 书库首页的排列顺序；未列出的书按目录名排在后面。
+order = ["example-monograph", "example-primer"]
+# 隐藏的书（glob 模式，按书的目录名匹配，区分大小写）：所有命令与产物都当它们不存在（检查、钉版、构建、站点、发版），
+# 文件仍留在 books/ 中。模板仓库展示自己的示例书，所以这里为空；从模板创建的书库设为 ["example-*"]，
+# 隐藏模板附带的示例书而不删除它们，以后用 git 合并模板的改动就不会因示例书冲突。
+# Hidden books (glob patterns matched against the book's directory name, case-sensitive): every command and
+# output treats them as absent (check, pin, build, the site, releases); their files stay in books/. The template
+# repository shows its example books, so this is empty here; a books repository sets ["example-*"] to hide the
+# template's example books without deleting them, so that merging template changes with git never conflicts
+# over them.
+hide = []
+
+[figures]
+# 静态图在手机上（正文栏宽 358 px）最小的标签不到 10 px 时："warning"（默认）或 "error"（check 与 fig build 失败）。
+# A static figure whose smallest label is under 10 px on a phone (a 358 px text column): "warning" (default) or "error".
+# phone_labels = "warning"

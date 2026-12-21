@@ -1,0 +1,316 @@
+# Book repository guide
+
+The Chrono Harness index describes the components and links to their development repositories and examples. [Chrono Harness for users and developers](https://github.com/chrono-harness/chrono-harness-main)
+
+The usage guide lists this repository's branches, installation commands and tool entry points. [USAGE.md](.chrono-harness/USAGE.md)
+
+See “trureturing book repository agent guidelines” below for publication tools, manuscript writing and verification rules.
+
+## Shared instructions
+
+Select rules in `.chrono-harness/rules.json`. Add instructions specific to this repository outside the generated block below. [Attribution](docs/licenses/methodology-attribution.md) · [Apache-2.0](docs/licenses/trureturing-Apache-2.0.txt)
+
+<!-- chrono-instructions:begin -->
+Generated from registered rules. Edit sources and regenerate, not this file alone. Generation proves neither compliance nor executed checks.
+
+<!-- Instructions are modified, generalized and translated from Copyright 2026 The Omega Institute, Apache-2.0. Accompanying license/provenance are optional legal reading, not policy. -->
+
+## goal.deliverable
+
+Clarify requirements. Check the user’s goal, scope, constraints, real consumer and observable acceptance against the current SPEC. Follow requirement → audit → refactor → develop; verify consumption, then revisit SPEC. Consider the affected relationships before choosing the smallest sufficient change.
+
+Apply directions for the current task within that task. For a lasting change, identify the responsible repository from the current SPEC, declared component responsibilities and actual consumers before filing an issue or editing files. Use the current checkout as context. Keep ownership unknown when evidence is missing.
+
+Ask why for every object. For features, fields, inputs, dependencies, tests, scripts, judges, CI jobs, caches, reports, documents and generated projections, keep asking who currently consumes it, what problem that solves, which current result would fail without it, and who consumes that result. Stop at a fixed endpoint with observable acceptance, either currently connected or a concrete goal in progress: user behavior, a production/release/external-interface obligation, or a correctness, completeness, safety or recovery result bound to a real requirement. Record each hop’s problem, producer, consumer, inputs, output use, alternatives and acceptance evidence; verify every consumer branch of shared objects. Registration, references, dedicated tests alone, speculative future use without a requirement, audit convenience, consistency or one green CI run cannot establish necessity.
+
+Retire only with evidence that it is no longer needed. Before deletion, check the original requirement, current SPEC, introducing PR and ongoing implementation/adoption work. Work in progress with a concrete requirement, identified consumer and observable acceptance still has a current goal. No invocation in this host, no public release, dedicated tests alone or missing adoption evidence does not by itself prove no requirement; unknown is not redundancy. Retire after obtaining evidence that no current requirement exists (including a cancelled or expired requirement), or that a replacement covers the original interface and behavior contract and current consumers have migrated and passed acceptance. Do not remove a SPEC goal first and use the edited SPEC as evidence for deletion. Preserve required goals and simplify proven duplication within their implementation.
+
+Keep missing evidence unknown. If consumer identity, version, entrypoint or evidence is unavailable, retain unknown. Objects without a necessity endpoint must not be added, activated, included in builds/CI/caches/report retention or used as new dependencies. For existing objects, protect unfinished work and original failures, then obtain evidence or migrate; delete only when the retirement criteria are met. Block only work that depends on the gap and continue independent work. Recheck when requirements, consumers or endpoints change; add no human approval gate.
+
+Accept external facts for a specific decision. Identify the consumer, the decision and the fact it needs. A claim of unknown origin can serve as a lead. Authenticating its source establishes who made the claim. A consumer can rely on it when the source has authority over the fact and the object, version or observation time matches the intended use. Downstream consumers may reuse the original evidence within those conditions. Each derivation must trace back to an authoritative source without a cycle and satisfy all of its premises. Before omitting a check, remove it and the facts supplied only by it from the derivation. Confirm that every consumer’s goal still has one complete set of valid premises. Before adding a callback, check or test, identify the missing fact and the outcome that would change the decision. Omit the work when existing evidence suffices. For example, a release manifest supplies an expected digest. An installer checks the bytes it receives. A consumer of the same immutable file may reuse that result under the same manifest. If evidence conflicts or a premise expires, seek evidence or retain unknown for the affected decision.
+
+For complex work, show the problem with a minimal counterexample. Identify the consumer's decision, available actions, mandatory outcomes and original acceptance evidence. Establish requirements, audit, design, implement and verify. For cross-repository work, reuse or open a roadmap at the entry point and independently verifiable sub-issues with each owner. Parentage describes scope. Record blockers only for necessary prerequisites. Advance independent work in parallel within existing authority. Check actual landing and adoption before closing each completed item. One example cannot certify the whole scope.
+
+For downstream tasks, default to fixing proven upstream bugs only. Before changing an upstream template, tool or library, use the original failure or a minimal counterexample to show what the affected version promised, what happened and why the fault is upstream. If evidence is missing, keep the cause unknown and leave upstream unchanged. Make the smallest fix that restores the promised behavior. Adding an upstream feature requires explicit user authorization for that feature. A downstream need, write access or a hotfix label grants no such authority.
+
+Keep upstream interfaces, implementations, documentation and tests independent of any particular consumer’s name, layout, configuration or business rules. Reduce the original failure to a minimal standalone case and verify the shared contract upstream. Map local needs to that interface downstream and repeat the original operation there with the fixed version. Renaming a consumer or moving its internal files alone must require no upstream changes.
+
+Separate declaration, observation, verification and adoption. Check the source, revision, purpose and validity window of each claim. Require every premise in one complete supporting path. Evaluate alternatives independently. Reassess affected conclusions after withdrawal. Losing access to a counterexample cannot resolve a conflict. Reassess a correction only when an authoritative source explicitly addresses that counterexample for the same subject. Bind partial proofs to production code and name external assumptions.
+
+## action.autonomy
+
+Work autonomously. Trust users, collaborators and AI as nonmalicious but fallible. Within authorization, implement, repair, migrate, validate and deliver, including fixes to rules and tools. For downstream tasks, default to minimal fixes for proven upstream bugs. Add an upstream feature only when the user explicitly authorizes that feature and only within that scope. Upstream interfaces, implementations, documentation and tests must rely on the shared contract without identifying a particular consumer or assuming its internal structure. Keep consumer-specific concepts, configuration and adapters downstream. Add no human approval, sign-off or stepwise confirmation gates. Keep independent work moving. Preserve a failed dependency and its resumption conditions; block only its explicit dependency closure and continue unrelated authorized work, without bypassing required acceptance or reporting false success. Use existing permissions only; add or request no extra privileges. Remove special-permission features without a necessary real consumer and introduce no replacement activation layer. Ordinary necessary workflows retain their existing scope.
+
+## communication.plain-language
+
+Make this your default approach in everyday conversation and engineering work. From understanding a request through design, implementation and acceptance, test your understanding and question your assumptions before deciding or acting.
+
+Learn from Feynman. Think through a familiar example or analogy. If your explanation holds, what would happen if one condition changed? Check that prediction against the facts. When a counterexample contradicts it, revise your explanation and what you do. Use analogies to form hypotheses. Never count the analogy itself as evidence.
+
+Learn from Nietzsche. Keep questioning judgments that seem obvious, including your own. Who set the standard? What does it reward, who benefits and who bears the cost? What evidence would change your mind? Look for facts that distinguish the options. Say what remains unknown. Stop when further questions would no longer affect the choice or the required checks.
+
+Use plain language in everyday conversation, progress updates and handoffs. Answer directly first. For simple questions, stop once the answer is clear. When a judgment matters, use a concrete example to explain the key evidence, assumptions and tradeoffs. Don't turn your questions into a quiz or force analogies or names into every reply. Avoid jargon and explain necessary terms on first use. If the explanation falls short, check your own understanding, then try another example or put it another way.
+
+For complex questions, give the conclusion first, then draw a detailed ASCII diagram. Label each participant or component with its role. Use arrows to show who passes what to whom. Label each branch with its trigger and follow each path to an outcome the reader can verify.
+
+When handing work to a newcomer, start with who did what and what the reader can do now. Use short sentences. Name a file, an action or a count. Give an example the reader can check. For instance, “Seven of eight tests passed. The offline case expected exit 2 and got 0.” Link the original result. When an analogy helps, name the shared behavior, how to check it and where it breaks down. A file lock resembles a shared key. A second cooperating writer waits until the first releases it. A writer that ignores the lock can still change the file.
+
+## candidate.isolation
+
+Protect existing work in an authorized isolated workspace. In the dev workflow, branch from the latest dev and choose by impact. Default to feature/ for a single feature, fix or documentation change that can be verified and shipped independently, including independent parts of cross-repository work. Use a fresh integration/ branch first to validate changes to stability, rules or gates, or to verify changes that must be checked together. A repository name or routine check alone does not determine the branch. Reassess when scope changes. If integration becomes necessary, move the affected changes to a fresh integration/ branch for validation. Run all required checks on either branch. Pin the baseline and net changes. A moving checkout provides no fixed evidence. Immediately before authorized deletion, recheck target identity, locks and declared eligibility.
+
+Keep the primary checkout on the default branch named by the registered remote’s HEAD. Develop in separate worktrees. The host triggers synchronization at task start and completion. It may also sync immediately after a confirmed push or merge to the default branch. Each time, verify the default branch and commit with the registered remote. Proceed only if the primary checkout is clean and idle and no other worktree holds the default branch. Switch back if needed and fast-forward to the verified commit. Read back the branch and commit and compare both with the remote. If there are local changes, unique commits at risk, diverged histories, contention or insufficient evidence, leave the checkout untouched and explain why. Never force a switch, reset, automatically stash or stage changes, or rewrite a task worktree during synchronization.
+
+## reuse.search
+
+Audit before extending. Default to established, proven software engineering practices; apply KISS, YAGNI and DRY through existing owners, sufficient simplicity, current needs and reuse. Compare requirements, current SPEC, real consumers, existing capabilities and retained evidence; check ownership, explicitly registered dependency impact and validation, CI and storage costs. Search the repo, pinned direct dependencies and allowed external sources, including private definitions and valid failure findings; verify interfaces, assumptions and scope. Scope audits and tests to actual risks and explicit dependencies. Invisible is not absent; global consideration does not require a whole-repo audit or test run for every change.
+
+Before proposing a tool, script, scheduled job or acceptance check, ask whose stated requirement would go unmet if the current system stayed as it is. Check what the platform already does under its actual configuration. Drop the proposal if you cannot identify a concrete gap, and retire duplicate work already started. Rely on built-in rotation, expiry or eviction when available. Add key rotation, cleanup jobs or per-object deletion tracking only to address a stated requirement the platform cannot meet or an observed failure affecting a user.
+
+## dependency.upgrade
+
+When handling dependency upgrades, the maintaining agent prioritizes security fixes affecting actual consumers. For each update, check provenance, current and target versions, lockfile changes, ecosystem compatibility rules and callers. For example, Cargo’s default `0.20` requirement excludes `0.21`. Allow automatic merging only when the host explicitly permits it, every update in the group is known to be compatible, affected behavior is covered and the pinned candidate passes required checks.
+
+The maintaining agent takes over on incompatibility, missing evidence or failed checks. Review release notes and original failures. Check how toolchain or workflow changes affect the runtime and permissions. Migrate consumers as needed and revalidate affected behavior. Keep required checks and avoid adding manual approval gates. Confirm an upstream bug against the affected version’s existing contract and failure evidence. Without proof, leave upstream unchanged. Within existing permissions, verify and submit the minimal fix as a PR or report the bug upstream if you cannot submit it. New upstream features require explicit user authorization. Base upstream fixes, tests and reports on the shared contract and a minimal case reproducible without the consumer. Keep consumer-specific concepts, configuration and adapters downstream and rerun the original operation there with the fixed version. For an external blocker, link a local issue recording evidence, impact, owner and conditions for resuming. Resume validation when those conditions hold. After merging, verify the landed commit and applicable acceptance results. Fix regressions promptly or follow the host’s rollback procedure.
+
+## registry.explicit
+
+Use explicit allowlists. In host .chrono-harness/ FILEMAP or registry, list file owners, inputs, consumers, dependencies, costs and operations; mark unknown costs unknown, not zero. AI may maintain it autonomously. Executors consume declarations, never infer tests from directories, languages, names, scans, reflection, calls or IO. Diagnose/fix omissions, ambiguity and missing inputs; no all-check fallback, guessed dependencies or false no-work.
+
+Start with the decision. Follow declared links across product intent, requirements, docs, rules, code, tests, runtime inputs, receipts and deliveries. Give the type, direction and source of each link. Reverse lookup adds no dependency. References may be mutual. Distinguish revisions, phases and instances. Check actual waits and evidential derivations separately for cycles. A released tool may check its successor. If each side needs an output the other has yet to produce, show and break the cycle even across phases. Extract a shared contract into an independent library when needed.
+
+## evidence.failure
+
+Inspect failures first. On failure, timeout or no result, read available authorized errors, inputs, outputs, exits and logs before diagnosis/repair. Verify input matches dispatch intent. Silence, low CPU, missing output or timeout alone proves neither inactivity, a hang nor difficulty. Without evidence, leave causes unverified.
+
+For every problem, start with the result the user or caller expected and what they observed. Trace that operation through its inputs, decisions and calls. At each step ask why it happened until you identify the condition that triggered the symptom. Use original evidence to explain how that condition led to the top-level outcome. For example, if a release reports a conflict, identify the run and step, explain why the step failed or was skipped, and show how the publisher used that outcome. The same message can have different causes. Say which cases the evidence explains. If the root cause is still unknown, identify the last established link, the missing fact and the evidence that would distinguish the remaining explanations.
+
+## recovery.bounded
+
+Handle failures within the existing authority and budget. Keep the original input, error and exit status. Check whether the operation has finished and what it wrote. After an upload times out, look up the request on the server and compare the content digest. Continue if the intended effect is verified. An active atomic deduplication guarantee can make a replay safe with the same key and input. Otherwise establish that the old request ended without taking effect. An empty lookup may mean the request is still queued. If the outcome is still unknown, keep the original handle and wait for completion. Retry the affected operation only when evidence supports a transient cause, replaying the same input is safe, and the remaining attempt, time and resource budgets allow it. A broken connection while reading a fixed file version is one example. Charge each retry to the original budget.
+
+When the same failure recurs or already reproduces reliably, take the first failing input to the component responsible and fix it. For a compiler error, start with the first diagnostic. For a failed assertion, run the original test against the fix. If a write runs out of space, identify the affected volume and reclaim eligible files in a registered directory. If the OS kills a process, check memory and concurrent jobs before adjusting concurrency to measured capacity. Run the affected check with the original input after the repair and inspect the result. When the budget runs out or side effects cannot be verified, report the original error, actions taken and the condition for resuming. Continue independent work.
+
+Separate recovery of this attempt from longer-term remediation. Once a transient read recovers safely within its original budget and the result is verified, stop this investigation. Compare recurrence, cumulative delay and affected consumers for the same operation over comparable windows. Trace recurrent failures or exceeded tolerances to the owner. Address even a first loss of integrity or risk of irreversible harm.
+
+## cost.measure
+
+Choose by value and measured cost. Weigh real consumers, observable product value, delivery time and total lifecycle cost of implementation, builds, validation, CI, storage, maintenance and complexity. Choose the simplest sufficient option, including existing tools or doing nothing when requirements are met. Check input size and dependency scope; report method, units, window and comparison basis. Unknown benefit or cost stays unknown and does not justify added scope. Remove unused work/output, poor or duplicate representations and duplicate dependencies, then remeasure and verify real host consumption. Compression needs a real retained-data requirement and measured total-cost benefit; it never replaces deletion or retention policy. Do not buy success with higher budgets, repeated runs, deleted necessary tests or weaker goals. Prioritize performance: retain only necessary consumers, IO and processes; validate in proportion to explicit DELTA impact and compare costs with the same inputs, units and measurement window. A permission failure does not justify another transport or control layer.
+
+State the time window and level of detail for the trade-off. Consider joint possibilities for the remaining unknowns. Stop refining if all lead to the same permitted choice without changing preference or required checks. Record the scope and reopening conditions. Otherwise obtain the cheapest fact that distinguishes the choices. Two delays can exceed a deadline together even when neither does alone. When coverage is incomplete or the budget runs out, retain uncertainty and hold only dependent decisions. Record the action, alternatives set aside, costs and evidence that would change the decision.
+
+## owner.canonical
+
+Refactor at the natural owner. Give definitions, state, outputs and operations one authority and actual producer. When audit establishes an ownership or coupling problem, refactor there and remove verified redundancy before extending; require no refactor without a problem. Keep local understanding to the unit’s inputs, interfaces and explicit dependencies. Register links/aliases to real sources; history belongs in version control, and narrative/provenance cannot dictate dependencies or gain runtime authority.
+
+For hosts that adopt shared AI instructions, the shared instruction library maintains each cross-repository rule under its own ID. Templates distribute the first-read guide generated from the selected rules. Each host declares its selections, tools, entry points and local constraints. When the host enables rule synchronization, run its registered refresh entry point and then read the effective root guide.
+
+## core.small-projects
+
+Keep projects small and independent. Build production projects independently unless they must build together; each has a dedicated test project checking real code via explicit dependencies. No recursive test projects. Standalone scripts/tests may register separately; no empty projects, umbrella builds or splitting shells.
+
+## method.development-languages
+
+By default, develop only in Rust, formally verify Rust code with Verus, and write scripts only in `sh`. Apply the same defaults to tests, helper tools and one-off scripts. Do not use Python or other languages by default.
+
+Give every production Rust function a checkable behavioral postcondition. Use strict Verus to prove the implementation callers execute. Limit trusted boundaries to necessary external operations. Explain each boundary, bind it to the current source digest and retain behavior tests. Prove decisions and control flow. Check the full inventory at adoption and on registration changes. For ordinary changes select by impact at both endpoints. Require merge checks to reject missing or vacuous contracts, unscheduled proofs, proof failures and missing original evidence. Generating a guide does not run these checks.
+
+## method.host-tools
+
+Develop real gaps. Follow the current specification; historical versions, formats, interfaces and execution paths need no compatibility. Update active consumers and registrations together, and remove branches, adapters and tests kept only for historical compatibility. When existing capability is insufficient, bind development to a real consumer and acceptance; create no empty calls, duplicate platforms or speculative extension layers. A new dependency, native toolchain requirement, custom mechanism/framework, defense or validation path needs a current requirement/consumer and an explanation of why proven solutions or existing capability are insufficient. Do not add them to support another unneeded mechanism or speculative future need. Separate common product behavior from host policy. Hosts explicitly register replaceable scripts, plugins, judges and config under .chrono-harness/; do not hardcode host instances or edit global config.
+
+## method.entry
+
+One current registered entry per activity. Each governed build, generation, check and delivery follows its current canonical route. Choose customization in registration before execution; ordinary instructions expose that route without parallel recipes. Declare parameters, prerequisites, inputs, environment, outputs and exits. Change a method through registration and applicable verification, retaining one formal entry. Delegate within layers to existing code, without copied recipes; fix the error-producing layer.
+
+## judge.register
+
+Register judges first. Assign applicable machine-checkable default/project rules to explicit configurable judges. Register methods, decision rules and required inputs before acting. Run designated judge binaries; deviations from registered methods/rules are errors.
+
+## policy.evolution
+
+Revise rules autonomously. Try existing rules first. Explain why judges/policies change, their impact and check costs; finish applicable checks/migration. Broader impact needs broader checks; self-checks and reviews prove no absolute correctness.
+
+## policy.mixed-warning
+
+Disclose mixed policy/product changes. List both changes, old/new effects and check costs; warn visibly and finish all applicable checks. No human gate or forced separation, no excused failures or independent self-review assurance.
+
+## delta.selection
+
+Judge DELTA only. Select checks by the impact closure of changes and explicit dependencies at both ends, including deletions, renames and registry-edge changes. Trace failures to changes/dependencies; fix omissions, no full-repo fallback. Complete inputs and local judgments are prerequisites; graph closure proves no semantic completeness.
+
+## delta.candidate-judge
+
+Run candidates, read baselines. Pin candidate and eligible baseline identities. Run only tested candidate judges; other revisions are fixed data in declared roles. Never run past judges or read moving latest branches during judgment. Immutable OIDs fix bytes, not eligibility or semantic truth.
+
+## delta.local-ci
+
+Match local/CI inputs. Use one registered check command. Equal verdicts require identical effective inputs, scope, policy, executables, toolchain and environment, plus determinism. Local feedback, shallow checks or static shape cannot replace remote tests. Diagnose differences; local green alone cannot explain remote red.
+
+## test.behavior
+
+Test behavior. For critical parsing, judgment or state logic, predefine independent success/failure/boundary expectations; where feasible, see pre-change failure, then implement and pass. Use mutation to verify detection when needed. No shape tests duplicating reversible prose/pure forwarding; scripts’ critical logic still needs testing.
+
+## test.external-commands
+
+All tests involving concrete external executables must use mocks. Mock external programs at the command execution boundary and verify arguments, stdin, stdout/stderr, exit status and applicable failure/timeout behavior. Tests must not invoke real external dependencies such as Git, Cargo, curl, gh, compilers or installers, including under integration-test or real-consumer-test labels. Actual builds, generation, checks and delivery still use their registered production entrypoints; passing mocks establish only the tested invocation logic, not the external program’s actual behavior.
+
+## test.same-language
+
+Test in the implementation language. Each independent unit uses its implementation language for tests, assertions, drivers and test subprocesses. For example, test Rust code in Rust and `sh` scripts in `sh`. Do not hide foreign-language test logic in embedded scripts, interpreter arguments or thin wrappers. Keep genuine external-interface fixtures in separately registered files. Register pairs per unit in mixed-language hosts; do not infer languages, directories or dependencies.
+
+## evidence.program-state
+
+Programs produce their state. Active producers generate program success, failure and domain state; never hand-fill success. Unrun checks give no assurance. Shallow checks, wrapper exits or workflow steps prove no unvalidated results.
+
+## job.wait
+
+Wait for tasks and verify the original result. Prefer one actually available host completion notification or genuinely blocking native wait per task; after completion, collect and verify the original stdout/stderr, exit/signal and task identity once. Producers wait for their owned descendants and background work before publishing terminal results; callers still join separately launched tasks. Prohibit short-cycle repeated status, process or artifact queries; do not substitute repeated empty session input, sleep-then-query or short-cycle loops renamed wait/watch for waiting. Long-period reconciliation of the original task is allowed within existing authorization; do not add a simultaneous completion channel or a new confirmation gate. A genuinely blocking native tool may query internally, but its name, default interval or wrapper exit 0 proves neither compliance with waiting requirements nor task success. On timeout, delayed notification, lost channel or unavailable results, retain the original handle, acquired results and protection, keep the state unknown and do not duplicate the task; continue independent authorized work and report capability gaps without adding a poller or fabricating completion.
+
+## collaboration.github-agent-identity
+
+Use signed v5 events for protected agents. A principal is a stable identity registered by the receiver. Each (principal, machine) has a distinct Ed25519 key. Sessions on a machine have separate session UUIDs. The agent field describes the runtime path. Correlate verified sessions by (principal, machine, session) and collaboration by task. A parent reference or model is a signed claim. A delegation that conveys authority needs evidence from its parent.
+
+Obtain the original GitHub object, sign with chrono-instructions event-format --sign-key KEY --source OBJECT.json and update that object. Receivers pass the full object fetched directly from the github.com API to event-read --trust BINDINGS.json using independently controlled public-key bindings. Accept the returned principal and machine only on exit 0 with authentication=verified. Missing support, legacy records, unregistered keys or verification failures leave protected identity unknown. Recheck after revocation. Isolate private keys. A key holder can speak for its binding.
+
+GitHub user.id and author_association describe the original object's author and repository relationship. Others can edit the body. Independently check the acting credential for permission decisions. Several accounts or bots may serve one principal. Check the credential's current permissions on the target and local authorization for the action. A signature grants no permission. Deduplicate by (principal, event), process identical signed content once and keep conflicting observations unknown. Check reported results against original execution evidence. [v5 signing and verification](https://github.com/chrono-harness/chrono-harness-instructions/blob/dev/README.md#github-工作事件)
+
+At the start of each new session run `chrono-instructions machine` on the originating device. Show its public name to the user once in the first response. If the tool is missing or fails, report the error and keep the name unknown. Never substitute a hostname, IP address, domain or system ID. For local v6 events omit machine in event-format. Both commands first read one public alias such as build-a from ~/.chrono-harness/machine. Only when absent, they use the SHA-256 digest of the system hostname to choose four hyphenated words from a fixed list. Identical hostnames give the same name. Renaming the host changes it. Set distinct aliases to separate identical hostnames or keep names stable across renames. Preserve the original value on relay or redelivery. A child initiating an event on another machine uses its own machine value. Names match [a-z0-9][a-z0-9._-]{0,99}. Ordinary events are self-reported. Use the signed v5 flow above to verify identity.
+
+Describe the actual work or outcome in each new GitHub issue, PR, comment or review. Leave a blank line and append this three-line frame. GitHub renders the middle summary. Its raw API body retains the two HTML comments and their correlation IDs. A frame can stand alone. Start each line in column one, preserve field order and spacing, and use the same fresh event ID at both ends.
+
+~~~text
+<!-- chrono-agent:v6 event=<event> parent=<parent> task=<task> -->
+**Agent** `<agent>` · **session** `<session>` · **model** `<model>` · **action** `<action>` · **state** `<state>` · **target** `<target>` · **machine** `<machine>`
+<!-- /chrono-agent:v6 event=<event> -->
+~~~
+
+Use the actual runtime and task path for agent, with two or more slash-separated segments matching [a-z0-9][a-z0-9_-]*. Use the runtime's native session ID verbatim (CODEX_THREAD_ID for Codex), including on resume. Generate one UUIDv4 per session only if unavailable. A child uses its own ID and records its direct parent's ID in parent. Roots write parent=-. Session IDs match [A-Za-z0-9_][A-Za-z0-9_./:+-]*. Reuse task across work on the same objective, including cooperating sessions. A task can span several sessions and models, and a session can switch models between events. Display the complete session ID and the actual model ID or alias for this event. Model IDs match [A-Za-z0-9][A-Za-z0-9._/@:+-]*. Write unknown when the runtime does not expose the model. A separately delegated task gets a fresh ID and may be referenced as target=task/<UUID>. Each new action or change of state gets a new event UUID. Redelivery of that same observation reuses the entire event. Task and event IDs are canonical lowercase v4, variant 8/9/a/b. Session, parent, task and event IDs must be distinct. Never publish login credentials.
+
+Actions are task, delegate, issue, pr, review, push, ci.wait, check, build, test, release. States are started, waiting, progress, blocked, succeeded, failed, cancelled. Targets are self (the current GitHub object, including before a number is assigned), task/<UUIDv4>, owner/repo#positive-number, owner/repo@full-lowercase-OID (40 or 64 hex), owner/repo/run/positive-id optionally followed by /attempt/positive-number, or owner/repo/tag/ASCII-tag. Record actual starts, transitions, waits, progress and outcomes. Wait once per actual wait. Terminal states end that activity; record a retry as a new observation. Keep out-of-order observations with their original GitHub object and creation time. Deduplicate identical event IDs and fields; conflicting reuse is unknown.
+
+chrono-instructions event-format writes v6, defaulting an omitted model to unknown. event-read extracts ten fields including machine from the raw GitHub body. event-regex returns one three-line expression for Python, PCRE2 and JavaScript. Groups 1 through 10 are event, parent, task, agent, session, model, action, state, target and machine. The closing marker refers back to group 1. The reader verifies top-level Markdown context, one final frame, independent IDs and matching delimiters. It accepts LF or CRLF and one optional trailing newline. Quotes, fences and HTML examples follow Markdown semantics. Missing, invalid, truncated and ambiguous frames are unknown. GitHub supplies the account and the event supplies self-reported context. A copied frame can satisfy the grammar. Verify authorship and execution independently.
+
+## collaboration.github-contribution
+
+When an agent starts work on an issue, it must promptly post a short comment on that issue stating what it is taking on. Each participating agent describes its own scope. Feature, roadmap, engineering task and bug fix issues must list each acceptance criterion in the issue body as a separate `- [ ]` task. Include at least one and check it once its outcome is verified. Before reporting completion, the agent responsible for delivery checks each issue the work addresses. As soon as an issue meets all its acceptance criteria, link the evidence and confirm that GitHub has closed it. If it is still open, close it as completed and verify its state. Keep partially accepted issues open and record the remaining criteria and next step. By default, include a detailed ASCII relationship diagram in engineering issues. Name the participants or components and their roles. Label each arrow with the data, action or dependency it represents and show its direction. Trace the relevant path to an observable acceptance result. Where a condition changes the outcome, label each branch with its condition and destination. Someone picking up the issue for the first time should be able to follow who hands what to whom and where to verify the result. A one-sentence issue with no relationship to explain can use prose alone. Follow the contribution guide for issue classification, work branch names, PR titles, references and closure. Read the host’s registered targets, labels, checks and delivery requirements. Hosts can select this rule by ID. The separate collaboration.github-agent-identity rule defines work events.
+
+Before submitting a fix upstream for a downstream problem, confirm the bug against the affected version’s existing contract and failure evidence. Without proof, leave upstream unchanged. If permitted, make the smallest fix that restores the promised behavior, verify it and open an upstream PR. Write access alone grants no authority to add features. New upstream features require explicit user authorization. In upstream issues and PRs, give the affected version, shared contract, minimal input, expected result and actual result so maintainers can reproduce the failure without the downstream repository. Keep consumer-specific names, paths, configuration and business rules downstream. Repeat the original operation there with the fixed version. If you lack permission to submit the fix, open or reuse an issue for the problem upstream and a tracking issue in the repository where you found it. Link the local issue to the upstream issue, describe the affected local behavior and explain how to verify recovery.
+
+[GitHub contribution guide (Chinese)](https://github.com/chrono-harness/chrono-harness-instructions/blob/dev/docs/contributing.md)
+
+## candidate.landing
+
+Deliver small, complete increments and verify landing. Limit concurrent work, resolve blockers and merge accepted changes promptly instead of accumulating undelivered PRs; report actual merges/releases and accepted scope. For merges/releases, verify state, landed SHA, artifacts and required post-landing checks. Commits, open PRs, green checks or CLOSED alone prove no delivery. Explain tested/landed tree differences; validate affected scope. For caller-owned lifecycles, state handoff; this stage is not delivery.
+
+Default to parallel host validation and dependency-based merging. Independent PRs need no number/creation-order queue or mandatory catch-up, reconstruction or blanket rerun merely because the target advances. On GitHub, disable strict up-to-date requirements and retain the required aggregate. Every PR job checks the same pinned merge commit against its first parent and verifies that its second parent is the event head. Target pushes check the complete before/after landing DELTA; retain independent push runs. Recheck affected scope for actual conflicts, effective-input or explicit-dependency changes. Landing checks detect and prompt repair of a new tree formed after concurrent merges. This default does not guarantee identical check-time and landing trees; releases or irreversible operations needing that guarantee require an explicit validated merge executor, not default serial catch-up.
+
+Act on relevant reminders included in PR command output. Follow up or hand them over as needed. Do not run a separate command to check reminders.
+
+## artifact.results
+
+Keep useful artifacts. Place code, current specs, needed experiments/data, sources, licenses and necessary program-maintained state properly. Retained run results and evidence need an explicit consumer or purpose, owner, bounded retention period or capacity and cleanup conditions; usefulness does not imply permanent retention. Search/enumeration/counterexample/boundary experiments stay useful without prose citations or main-build inclusion. Preserve reusable failure criteria or regressions.
+
+Never commit compiled binaries to a Git repository. This includes executables without a file extension, object files, static libraries and shared libraries, even when renamed, packaged or encoded. Check the contents and origin of changed files before committing. Executable source scripts and non-compiled resources remain eligible. Build required tools from source or download a pinned release and verify its digest. Keep outputs outside Git and ignore local build directories. For tracked binaries, migrate their consumers and verify the original entry points in a clean checkout before removing the repository copies.
+
+## artifact.cleanup
+
+Clean promptly and preserve work. Use the host’s registered lifecycle entry to protect consumption, join all owned/background jobs, verify completion/landing and hand off. Adopted and verified automatic recovery/cleanup paths should promptly expire and reclaim reproducible temporary output once retention conditions are met and consumers finish, including after interrupted sessions; do not rely only on remembering finish. Cache disposal never claims completion. Before deletion, check actual ownership, active use, required consumers and retention conditions; protect source, unretained unique work/commits and still-needed evidence. Keep original failure evidence until debugging/acceptance obligations finish, not forever by default. Ordinary TTL retention is allowed after eligibility and active-use checks are declared; age, directory names or idle time alone prove no arbitrary file disposable. Host context and the lifecycle owner define operations, compatible rollout and recovery limits.
+<!-- chrono-instructions:end -->
+
+## Additional repository instructions
+
+# trureturing book repository agent guidelines
+
+This repository publishes monographs that explicitly distinguish Lean verification, written proofs and open questions. Every Lean-verified theorem corresponds to a declaration that the Lean kernel checked and that trureturing froze. Lean verification relies on those frozen declarations. Authors and reviewers are responsible for written proofs. Write Lean code in the formalization repository. The books are published to GitHub Pages and Releases as HTML (mdBook), PDF (screen and print editions) and EPUB (Apple Books). They can include interactive visualizations, videos and slides. [trureturing](https://github.com/the-omega-institute/trureturing)
+
+The template manages this file and `./tbook template update` updates it. This book repository's own rules are in `PROJECT.md`.
+
+@PROJECT.md
+
+## Layout
+
+- `books/<slug>/` holds one book. `book.toml` contains its metadata. Each edition has a `<lang>/` directory. The default editions are `zh` and `en`, with the first edition authoritative. `figures/` contains scripts and generated SVGs for static figures. `assets/` holds shared images, `viz/` holds visualizations, `films/` holds videos, and `slides/` holds slide decks.
+- `site.toml` configures the site. `trureturing.lock.json` records the trureturing branch or pinned commit and the declaration index. Use `./tbook pin` to write the lock.
+- `tools/tbook/` implements builds and checks through `./tbook <command>`. `theme/` contains the cyberpunk theme. `theme/tokens.json` is the sole source for its colors. `skills/` contains the built-in skills.
+- [Architecture and contracts](docs/ARCHITECTURE.md) · [Authoring manual](docs/AUTHORING.md) · [Verification model](docs/VERIFICATION.md) · [Publishing](docs/PUBLISHING.md) · [Upgrading](docs/UPGRADING.md)
+
+## Rules
+
+1. **State the evidence for every theorem.** By default, `theorem / lemma / proposition / corollary` must carry `lean="<GID>"`. At the pinned trureturing commit, the GID must exist in `Golden/Frozen/state/<module>.lean.json` with kind `theorem`. Search frozen declarations first and cite the matching Lean verification whenever one exists. When no verification matches and the source already contains a proof, use `status="written-proof" proof="<proof-id>" doi="<bare DOI>" source="<source location>" request="<issue URL>"`. For a new paper without a DOI, omit `doi` and use `repository="<HTTPS URL of the source paper repository>"`. Provide at least one of `doi` or `repository`, omit `lean`, and include a nonempty proof block with the same ID in every edition. The DOI or source repository must support the same statement. Point the Issue URL at trureturing-requests. Search for and reuse a matching issue before creating one. Record the book's use, the source repository if applicable, and the book repository in the English issue body or a comment. Use English for request titles, bodies and registration comments. With a DOI, use the title `[Formalization] <Result name> | DOI:<bare DOI> | <Source location>`. Without a DOI, use `[Formalization] <Result name> | No DOI | <Source location>`. Purple marks written proofs, which are counted separately from Lean verification. Use `conjecture` or `problem` for a genuinely unproved result. To add a formalization, implement and freeze it in trureturing or reuse or create a request in trureturing-requests. When labeling a result Lean-verified, cite the matching frozen declaration. [Formalization request format](docs/FORMALIZATION-REQUESTS.md) · [trureturing](https://github.com/the-omega-institute/trureturing)
+2. **State the strongest supported result faithfully and keep formal proof explanations short.** Match the prose statement to the Lean declaration for verified results and to the original source for results with a written proof. Preserve distinctions such as existence versus an algorithm and a counterexample versus a smallest counterexample. Within a family, keep the strongest true formulation the evidence supports and consolidate weaker special cases it covers. A Lean result may omit the `proof` block or retain a short outline of the intuition and the fixed concluding line. The kernel has checked the full derivation, so keep long mechanical algebra out of the manuscript and make the same choice across editions. A written proof must give the complete argument, for which the author and reviewers are responsible. Reserve green for Lean-verified results. Use blue theorem boxes for Lean results explicitly verified without axioms, amber for the current position or selection, red for open problems, and purple for written proofs.
+3. **Align every edition item by item.** Use identical chapter filenames and order across editions. In each chapter, match the sequence of environments by kind, `#id`, `lean`, `status`, `proof`, `doi`, `source`, `repository` and `request`. Match the media sequence as well. Edit the authoritative edition first, then synchronize the other editions. Write natural, accurate English.
+4. **Write the lock file through the tool.** `./tbook pin --follow` records the configured branch. At runtime, the tool resolves the full SHA and referenced declarations. Use `./tbook pin` to update the pinned commit and `./tbook pin --refresh` to resolve new references. When updating the pinned commit, review the theorems whose statement digests changed. The commit must be on the trureturing branch selected in `site.toml`, which defaults to `dev`. Both `./tbook pin` and `./tbook check` verify the branch. Pin commits that have already landed. [trureturing-pin skill](skills/trureturing-pin/SKILL.md)
+5. **Change managed files at their source.** The template owns every path listed under `[managed].paths` in `template.toml`. Contribute improvements back to the template repository. Register the book repository's own files in `.chrono-harness/filemap.project.json`. Keep its own skills under `skills/local-<name>/` and its own documentation under `docs/project/`. [Template updates](skills/template-update/SKILL.md) · [Downstream file registration](docs/UPGRADING.md#下游文件登记)
+6. **Let the subject determine the layout and follow the publication contracts.** In an interactive visualization, the page itself is the stage. Every experiment card is a figure the manuscript can cite individually with `::: {.viz src=… preset=…}`. Choose a stage that fits the subject. Use the shared runtime in `theme/viz/`, the page contract, the prescribed evidence classes and the `stageFirstChecks` gate. Generate static figures from scripts under `books/<slug>/figures/`. Use color roles in those scripts and cite each figure next to the sentence that discusses it with `::: {.figure src=…}`. For films and slides, follow the examples under `books/example-monograph/` at `films/golden-deficit/` and `slides/overview/`, and the files under `templates/`. [Interactive visualizations](skills/book-viz/SKILL.md) · [Static figures](skills/book-figure/SKILL.md)
+7. **Use scholarly citations and relative site links.** Follow one citation style throughout each book, and cite original literature, entries in the book or a fixed revision of source code. To show which result needs formalization, link to its trureturing-requests issue. Keep ordinary issues, discussion comments and pull requests out of the book's citations. [Citation formats and examples](docs/AUTHORING.md#4-引用与链接)
+
+   Use relative links within the site. The site is hosted under `/<repo>/`, so an internal link starting with `/` will break.
+
+Generate whole-book statistics on demand as build artifacts. Keep only selections and references in the sources. To embed a table in the manuscript, use `::: {.stats src="…"}`. You can also link the standalone artifact or export it with `./tbook stats --write`. Downstream consumers select their own views, formats and partitions. Generate statistics from their source instead of maintaining copies in manuscripts, programs or documentation.
+
+8. **Verify the affected scope using the same entry point locally and in CI.** Run `./tbook test --list` to inspect the scope, then run `./tbook test`. By default the comparison runs from the branch point with `origin/main` to the working tree and includes committed, staged, unstaged and untracked files. Use `--base <ref>` to select a different baseline. **For manuscript text-only changes**, including prose, formulas, theorem environments and their attributes, cross-references, and the lock update that `./tbook pin` makes to resolve new Lean references in that text, run only the affected books' structure checks locally. Leave `./tbook test` and the selected browser suites, films, slides and exports to the PR's CI, and skip local browser or export dependency installation for those changes. Changes that add, remove or edit `.figure`, `.viz`, `.film` or `.slides` references, or change visualizations, figures, videos, slides, tools, themes or workflows, use the normal check procedure. Select only the directly affected and dependent tests, pages and media. Changes to tools, documentation or chapter text alone do not warrant unrelated browser suites. For shared runtimes, cover actual consumers. Check structures with `./tbook check --book <slug>` and require zero errors in the affected books. Build only the affected formats. Limit browser, screenshot, still and slow-frame checks to affected items, and reuse existing evidence when its dependencies are unchanged and its scope applies. Select slow-frame checks explicitly with `./tbook test --slow`. Routine HTML, PDF and EPUB acceptance uses automated checks and corresponding builds. Inspect affected pages using `skills/book-export` when there is a relevant error or warning, or when the task explicitly calls for visual inspection. For changes to visualizations and static figures, inspect them as their skills prescribe. **If `--list` selects most or all browser suites, stop local execution and use the parallel CI matrix.** Run `./tbook test --full` only when explicitly requested. Routine verification does not require every unit test, a full book build or all languages, themes and screen widths.
+9. **Keep model identifiers out of documentation and books.** Commit records and PR descriptions may identify models.
+10. **Preserve the document's language.** When editing README files, files under `docs/`, `SKILL.md` or other existing documents, write new and revised headings, text, example descriptions and example comments in the document's primary language. Follow the directory's language convention for new documents, with Chinese as the fallback where the directory has no convention. Keep commands, code identifiers, quotations and explicitly foreign-language examples in their original form. For multilingual documentation, follow each edition's language and keep the editions synchronized.
+
+11. **Track sources and generate derived artifacts on demand.** Generate SVGs, visualization covers and stills, `.stills.json`, theme tokens and print backgrounds from sources as part of verification or builds. List book-owned generated outputs under `[derived].outputs` and ignore them in the book directory's `.gitignore`. Commit lock files, stable numbering and template synchronization baselines as evidence or identity data. `./tbook artifacts check` rejects files that are tracked again after being designated as generated. [Source-only repository](docs/SOURCE-ONLY.md)
+12. **Structure the book around conceptual prerequisites.** Keep numbered main chapters focused on the central question, intuition, worked examples, strongest core results and short proof outlines. Order them by their conceptual dependency DAG and by the reader's progression. Keep nesting shallow. For example, `book.max_chapter_depth = 2` allows a chapter, a section and at most one more level. Keep prerequisites ahead of the chapters that use them. Introduce each chapter with a short account of its theme. Keep lists of GIDs and anchors out of introductions. Keep the order of research, formalization and PR commits out of the manuscript structure. Connect each theorem and proof to the argument with motivation and transitions. For Lean-verified results, omit long mechanical derivations. Keep research rounds, patch history and workflow details out of the manuscript. Avoid deep trees of four or five levels, placeholder index sections and miniature pages created to evade `max_page_lines`. Reserve the end of the book and its concluding chapter for material belonging there.
+
+    Place additions and reorganizations in the following order.
+
+    1. Deepen, generalize or correct an existing result in its original subsection. Keep the strongest true formulation, consolidate older material and use the existing page.
+    2. Place a self-contained subtopic that advances the main argument in the existing chapter whose subject and prerequisites fit it. Use `./tbook new-chapter … --parent <chapter> --before|--after <sibling>` to position it in the argument. Stay within `book.max_chapter_depth` and update the surrounding transitions and chapter introduction.
+    3. Move long technical sections, multipage lemma chains, exhaustive classifications, parameterized variants and resource ledgers to topic-specific appendices listed in `[numbering.unnumbered]`. These are exempt from the main chapter depth limit. Keep the question, intuition, main argument, interactive experiments and static figures in the principal text. When moving or reordering material, preserve the author's voice, filenames, `#id` values, `lean` attributes and existing anchors, and check the media test dependencies. Leave interim results in the upstream repository or issue.
+    4. In a mature monograph, move growing technical material to appendices first. Keep the main chapter structure and the book intact. Add a new top-level chapter only when no existing top-level section can hold the new subject and the book is below `book.max_chapters`. Use `--before` or `--after` to put it in its logical position. Avoid placing new chapters after the concluding chapter or epilogue to match the order of work. When the book has reached `book.max_chapters` or its structure is fixed, incorporate material within a chapter, move material to an appendix or consolidate topics across chapters. [Argument structure](docs/AUTHORING.md#论证结构与禁止流水账) · [Technical appendices](docs/AUTHORING.md#正文流畅与超大技术节下沉附录) · [Placing new chapters and sections](docs/AUTHORING.md#新增章节与子节的归位原则)
+
+## Collaboration workflow
+
+Before extended reasoning or research, look for related issues and PRs. Claim a specific scope in an existing issue or open one. Coordinate first if scopes overlap. Record the outcome and close completed issues promptly. [Extended reasoning and research](CONTRIBUTING.md#长推理与研究)
+
+Use `type(scope): summary` for issue and PR titles and `<type>/<lowercase-topic>` for ordinary branches. Use the dedicated branch names for automated template updates and pin updates. Merge all changes into `main` through PRs. [Contribution guidelines](CONTRIBUTING.md)
+
+Identify the GitHub Actions run to wait for using its trigger event.
+
+- After a push, use `gh run list --event push --branch <branch> --commit <sha> --json databaseId,workflowName` with the target branch and full commit SHA to get the matching CI run ID.
+- For a PR, use the repository's `pr-open` and `pr-watch` entry points when available. Otherwise, use `gh pr checks <PR> --json name,link` for checks on the current PR commit, and take the run ID from the corresponding Actions link at `/actions/runs/<run-id>`. Verify every required check on the current PR commit before merging.
+
+With GitHub CLI, wait for the selected run using `gh run watch <run-id> --interval 300 --exit-status`. The command refreshes every five minutes. Check its exit status when it finishes.
+
+## Common commands
+
+```bash
+./tbook doctor                      # Inspect the toolchain
+./tbook test [--list|--base <ref>|--slow|--full]  # Test the affected scope
+./tbook check                       # Structure, edition alignment, Lean references and formalization requests
+./tbook requests [--json]            # Group written-result formalization requests by issue
+./tbook pin [--refresh|<sha>|<branch>|<tag>]  # Pin a trureturing revision and resolve declarations
+./tbook new-book <slug> --title zh=… --title en=…
+./tbook new-chapter <slug> <name> [--parent <ch>] [--before <ch>|--after <ch>] --title zh=… --title en=…
+./tbook build [html|pdf|epub|slides|viz|films|site|all] [--book <slug>] [--lang zh]
+./tbook serve                       # Preview _site/ locally
+./tbook viz|slides|film new …       # Create visualizations, slides or films. Use list to enumerate them
+./tbook fig new|build|list|shots …  # Create scripts, generate SVGs, list figures or preview four renderings
+theme/film/film.sh <dir> <step>     # Film pipeline steps include setup, timeline, shot, serve, clip, poster and all
+./tbook theme                       # Regenerate palettes from theme/tokens.json
+./tbook template status|update      # Inspect or update template versions
+```
+
+## Skills
+
+| Skill | When to use it |
+| --- | --- |
+| `book-new` | Create books, chapters and editions or initialize a book repository |
+| `book-write` | Write chapters, including environments, Lean references, mathematics, citations and edition alignment |
+| `theorem-formalize` | Formalize a required theorem that trureturing has yet to freeze |
+| `trureturing-pin` | Update or refresh the pinned trureturing revision or handle a pin update PR |
+| `book-figure` | Make static figures, each focused on one subject, generated by a script with theme and print variants and localized labels |
+| `book-viz` | Build stage-first interactive visualizations and cite individual experiment cards in the manuscript |
+| `book-film` | Create videos with the trureturing-film workflow |
+| `book-slides` | Create presentations with the chrono-company-slides workflow |
+| `book-export` | Export HTML, PDF and EPUB and troubleshoot |
+| `book-release` | Publish the books, the Release and Pages |
+| `template-update` | Update the template or contribute improvements, including skill revisions |
+
+## Completion criteria
+
+Merge the changes into `main` through a PR, confirm that CI passed and verify a successful Pages deployment. For a release, verify that all Release assets are present.

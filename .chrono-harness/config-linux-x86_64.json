@@ -1,0 +1,1683 @@
+{
+  "schema_version": 5,
+  "status": "active",
+  "enforcement": "enabled",
+  "runner": {
+    "path": ".chrono-harness/bin/chrono-harness"
+  },
+  "registries": {
+    "judges": ".chrono-harness/judges-linux-x86_64.json",
+    "projects": ".chrono-harness/projects.json",
+    "filemap": ".chrono-harness/FILEMAP.json",
+    "workflow": ".chrono-harness/workflow.json"
+  },
+  "canonical_check": {
+    "operation": "validate.delta",
+    "argv": [
+      ".chrono-harness/bin/chrono-harness",
+      "check"
+    ],
+    "profile": ".chrono-harness/config.json",
+    "inputs": {
+      "local": {
+        "operation": "prepare.check.local",
+        "tool": "chrono-worktree",
+        "argv": [
+          "check-inputs",
+          "--config",
+          ".chrono-harness/worktree.json"
+        ]
+      },
+      "ci": {
+        "operation": "prepare.check.ci",
+        "tool": "chrono-ci",
+        "argv": [
+          "check-inputs",
+          "--config",
+          ".chrono-harness/ci/github.json",
+          "--event-env",
+          "GITHUB_EVENT_NAME",
+          "--payload-env",
+          "GITHUB_EVENT_PATH",
+          "--revision-env",
+          "CHRONO_WORKFLOW_REVISION",
+          "--repository-env",
+          "GITHUB_REPOSITORY"
+        ]
+      }
+    }
+  },
+  "protocol": {
+    "id": "chrono-judge/v1",
+    "timeout_seconds": 2400,
+    "stdout_limit_bytes": 67108864,
+    "encoding": "UTF-8"
+  },
+  "environment": {
+    "inherit": [
+      "PATH",
+      "HOME",
+      "TMPDIR",
+      "MISE_DATA_DIR",
+      "MISE_CACHE_DIR",
+      "MISE_STATE_DIR",
+      "MISE_TRUSTED_CONFIG_PATHS",
+      "RUSTUP_HOME",
+      "CARGO_HOME",
+      "CHRONO_CHECK_SOURCE",
+      "GITHUB_EVENT_NAME",
+      "GITHUB_EVENT_PATH",
+      "CHRONO_WORKFLOW_REVISION",
+      "GITHUB_WORKFLOW_REF",
+      "GITHUB_REPOSITORY",
+      "PANDOC",
+      "TBOOK_PYTHON",
+      "TBOOK_REPLAY_PYTHON_SHA256",
+      "JAVA_HOME",
+      "PLAYWRIGHT_BROWSERS_PATH",
+      "RUSTUP_TOOLCHAIN",
+      "SDKROOT",
+      "DEVELOPER_DIR",
+      "RUNNER_TEMP",
+      "CHRONO_CI_DETECTION",
+      "CHRONO_CI_NEEDS",
+      "GITHUB_RUN_ID",
+      "GITHUB_RUN_ATTEMPT",
+      "GITHUB_JOB",
+      "GH_TOKEN"
+    ],
+    "values": {},
+    "inputs": [
+      {
+        "id": "installed-registration",
+        "location": ".chrono-harness/bin/chrono-judge-registration",
+        "presence": "present"
+      },
+      {
+        "id": "installed-filemap",
+        "location": ".chrono-harness/bin/chrono-judge-filemap",
+        "presence": "present"
+      },
+      {
+        "id": "installed-projects",
+        "location": ".chrono-harness/bin/chrono-judge-projects",
+        "presence": "present"
+      },
+      {
+        "id": "installed-routes",
+        "location": ".chrono-harness/bin/chrono-judge-routes",
+        "presence": "present"
+      },
+      {
+        "id": "installed-cost",
+        "location": ".chrono-harness/bin/chrono-judge-cost",
+        "presence": "present"
+      },
+      {
+        "id": "installed-mixed",
+        "location": ".chrono-harness/bin/chrono-judge-mixed",
+        "presence": "present"
+      },
+      {
+        "id": "installed-workflow",
+        "location": ".chrono-harness/bin/chrono-judge-workflow",
+        "presence": "present"
+      },
+      {
+        "id": "installed-inputs",
+        "location": ".chrono-harness/bin/chrono-inputs",
+        "presence": "present"
+      },
+      {
+        "id": "installed-harness",
+        "location": ".chrono-harness/bin/chrono-harness",
+        "presence": "present"
+      },
+      {
+        "id": "installed-worktree",
+        "location": ".chrono-harness/bin/chrono-worktree",
+        "presence": "present"
+      },
+      {
+        "id": "installed-ci",
+        "location": ".chrono-harness/bin/chrono-ci",
+        "presence": "present"
+      },
+      {
+        "id": "installed-judge-ci",
+        "location": ".chrono-harness/bin/chrono-judge-ci",
+        "presence": "present"
+      },
+      {
+        "id": "proof-shell",
+        "location": "/usr/bin/dash",
+        "presence": "present"
+      },
+      {
+        "id": "installed-verus",
+        "location": ".chrono-harness/bin/verus",
+        "presence": "present"
+      },
+      {
+        "id": "verus",
+        "location": "verus",
+        "presence": "present",
+        "relative_to_tool": "verus"
+      },
+      {
+        "id": "verus-backend",
+        "location": "rust_verify",
+        "presence": "present",
+        "relative_to_tool": "verus"
+      },
+      {
+        "id": "verus-solver",
+        "location": "z3",
+        "presence": "present",
+        "relative_to_tool": "verus"
+      },
+      {
+        "id": "verus-vstd-proof",
+        "location": "vstd.vir",
+        "presence": "present",
+        "relative_to_tool": "verus"
+      },
+      {
+        "id": "verus-vstd-rlib",
+        "location": "libvstd.rlib",
+        "presence": "present",
+        "relative_to_tool": "verus"
+      },
+      {
+        "id": "verus-builtin-rlib",
+        "location": "libverus_builtin.rlib",
+        "presence": "present",
+        "relative_to_tool": "verus"
+      },
+      {
+        "id": "verus-builtin-macros",
+        "location": "libverus_builtin_macros.so",
+        "presence": "present",
+        "relative_to_tool": "verus"
+      },
+      {
+        "id": "verus-state-machine-macros",
+        "location": "libverus_state_machines_macros.so",
+        "presence": "present",
+        "relative_to_tool": "verus"
+      },
+      {
+        "id": "proof-link-scrt1-o",
+        "location": "/usr/lib/x86_64-linux-gnu/Scrt1.o",
+        "presence": "present"
+      },
+      {
+        "id": "proof-link-crti-o",
+        "location": "/usr/lib/x86_64-linux-gnu/crti.o",
+        "presence": "present"
+      },
+      {
+        "id": "proof-link-crtbegins-o",
+        "location": "/usr/lib/gcc/x86_64-linux-gnu/13/crtbeginS.o",
+        "presence": "present"
+      },
+      {
+        "id": "rust-libstd-4bd8b0308e1f99f0",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libstd-4bd8b0308e1f99f0.rlib",
+        "presence": "present",
+        "relative_to_sysroot": {
+          "tool": "verus",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      },
+      {
+        "id": "rust-libpanic_unwind-072a34c08bc12667",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libpanic_unwind-072a34c08bc12667.rlib",
+        "presence": "present",
+        "relative_to_sysroot": {
+          "tool": "verus",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      },
+      {
+        "id": "rust-libobject-4bcd85facf037eba",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libobject-4bcd85facf037eba.rlib",
+        "presence": "present",
+        "relative_to_sysroot": {
+          "tool": "verus",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      },
+      {
+        "id": "rust-libmemchr-1fec00c701673c1f",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libmemchr-1fec00c701673c1f.rlib",
+        "presence": "present",
+        "relative_to_sysroot": {
+          "tool": "verus",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      },
+      {
+        "id": "rust-libaddr2line-8a038b7c45db2de3",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libaddr2line-8a038b7c45db2de3.rlib",
+        "presence": "present",
+        "relative_to_sysroot": {
+          "tool": "verus",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      },
+      {
+        "id": "rust-libgimli-f25cf4fe518f4ef1",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libgimli-f25cf4fe518f4ef1.rlib",
+        "presence": "present",
+        "relative_to_sysroot": {
+          "tool": "verus",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      },
+      {
+        "id": "rust-libcfg_if-3f78c2c1d6f4bf9b",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libcfg_if-3f78c2c1d6f4bf9b.rlib",
+        "presence": "present",
+        "relative_to_sysroot": {
+          "tool": "verus",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      },
+      {
+        "id": "rust-librustc_demangle-2dc77173c5a00d1a",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_demangle-2dc77173c5a00d1a.rlib",
+        "presence": "present",
+        "relative_to_sysroot": {
+          "tool": "verus",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      },
+      {
+        "id": "rust-libstd_detect-b61a9821b16fd66e",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libstd_detect-b61a9821b16fd66e.rlib",
+        "presence": "present",
+        "relative_to_sysroot": {
+          "tool": "verus",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      },
+      {
+        "id": "rust-libhashbrown-0c4ccf5e6051bbdf",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libhashbrown-0c4ccf5e6051bbdf.rlib",
+        "presence": "present",
+        "relative_to_sysroot": {
+          "tool": "verus",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      },
+      {
+        "id": "rust-librustc_std_workspace_alloc-0f74389fd2281667",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_std_workspace_alloc-0f74389fd2281667.rlib",
+        "presence": "present",
+        "relative_to_sysroot": {
+          "tool": "verus",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      },
+      {
+        "id": "rust-libminiz_oxide-36f9af426a2a3c5c",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libminiz_oxide-36f9af426a2a3c5c.rlib",
+        "presence": "present",
+        "relative_to_sysroot": {
+          "tool": "verus",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      },
+      {
+        "id": "rust-libadler2-a392137aa95cb54e",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libadler2-a392137aa95cb54e.rlib",
+        "presence": "present",
+        "relative_to_sysroot": {
+          "tool": "verus",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      },
+      {
+        "id": "rust-libunwind-fab0de4ea00c3e56",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libunwind-fab0de4ea00c3e56.rlib",
+        "presence": "present",
+        "relative_to_sysroot": {
+          "tool": "verus",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      },
+      {
+        "id": "rust-liblibc-c019e9cc1f859970",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/liblibc-c019e9cc1f859970.rlib",
+        "presence": "present",
+        "relative_to_sysroot": {
+          "tool": "verus",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      },
+      {
+        "id": "rust-librustc_std_workspace_core-cf0c0bcf0b147c19",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/librustc_std_workspace_core-cf0c0bcf0b147c19.rlib",
+        "presence": "present",
+        "relative_to_sysroot": {
+          "tool": "verus",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      },
+      {
+        "id": "rust-liballoc-9bca7f26d7d58ece",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/liballoc-9bca7f26d7d58ece.rlib",
+        "presence": "present",
+        "relative_to_sysroot": {
+          "tool": "verus",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      },
+      {
+        "id": "rust-libcore-66dcf66899dde14b",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libcore-66dcf66899dde14b.rlib",
+        "presence": "present",
+        "relative_to_sysroot": {
+          "tool": "verus",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      },
+      {
+        "id": "rust-libcompiler_builtins-71eea97a2e2810b5",
+        "location": "lib/rustlib/x86_64-unknown-linux-gnu/lib/libcompiler_builtins-71eea97a2e2810b5.rlib",
+        "presence": "present",
+        "relative_to_sysroot": {
+          "tool": "verus",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      },
+      {
+        "id": "proof-link-libgcc-s-so",
+        "location": "/usr/lib/gcc/x86_64-linux-gnu/13/libgcc_s.so",
+        "presence": "present"
+      },
+      {
+        "id": "proof-link-libgcc-s-so-1",
+        "location": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+        "presence": "present"
+      },
+      {
+        "id": "proof-link-libgcc-a",
+        "location": "/usr/lib/gcc/x86_64-linux-gnu/13/libgcc.a",
+        "presence": "present"
+      },
+      {
+        "id": "proof-link-libutil-a",
+        "location": "/usr/lib/x86_64-linux-gnu/libutil.a",
+        "presence": "present"
+      },
+      {
+        "id": "proof-link-librt-a",
+        "location": "/usr/lib/x86_64-linux-gnu/librt.a",
+        "presence": "present"
+      },
+      {
+        "id": "proof-link-libpthread-a",
+        "location": "/usr/lib/x86_64-linux-gnu/libpthread.a",
+        "presence": "present"
+      },
+      {
+        "id": "proof-link-libm-so",
+        "location": "/usr/lib/x86_64-linux-gnu/libm.so",
+        "presence": "present"
+      },
+      {
+        "id": "proof-link-libm-so-6",
+        "location": "/lib/x86_64-linux-gnu/libm.so.6",
+        "presence": "present",
+        "system_alias": {
+          "platform": "linux-x86_64",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libm.so.6",
+          "links": [
+            {
+              "path": "/lib",
+              "target": "usr/lib"
+            }
+          ]
+        }
+      },
+      {
+        "id": "proof-link-libmvec-so-1",
+        "location": "/lib/x86_64-linux-gnu/libmvec.so.1",
+        "presence": "present",
+        "system_alias": {
+          "platform": "linux-x86_64",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libmvec.so.1",
+          "links": [
+            {
+              "path": "/lib",
+              "target": "usr/lib"
+            }
+          ]
+        }
+      },
+      {
+        "id": "proof-link-libdl-a",
+        "location": "/usr/lib/x86_64-linux-gnu/libdl.a",
+        "presence": "present"
+      },
+      {
+        "id": "proof-link-libc-so",
+        "location": "/usr/lib/x86_64-linux-gnu/libc.so",
+        "presence": "present"
+      },
+      {
+        "id": "proof-link-libc-so-6",
+        "location": "/lib/x86_64-linux-gnu/libc.so.6",
+        "presence": "present",
+        "system_alias": {
+          "platform": "linux-x86_64",
+          "resolved": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+          "links": [
+            {
+              "path": "/lib",
+              "target": "usr/lib"
+            }
+          ]
+        }
+      },
+      {
+        "id": "proof-link-libc-nonshared-a",
+        "location": "/usr/lib/x86_64-linux-gnu/libc_nonshared.a",
+        "presence": "present"
+      },
+      {
+        "id": "proof-link-ld-linux-x86-64-so-2",
+        "location": "/lib64/ld-linux-x86-64.so.2",
+        "presence": "present",
+        "system_alias": {
+          "platform": "linux-x86_64",
+          "resolved": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+          "links": [
+            {
+              "path": "/lib64",
+              "target": "usr/lib64"
+            },
+            {
+              "path": "/usr/lib64/ld-linux-x86-64.so.2",
+              "target": "../lib/x86_64-linux-gnu/ld-linux-x86-64.so.2"
+            }
+          ]
+        }
+      },
+      {
+        "id": "proof-link-crtends-o",
+        "location": "/usr/lib/gcc/x86_64-linux-gnu/13/crtendS.o",
+        "presence": "present"
+      },
+      {
+        "id": "proof-link-crtn-o",
+        "location": "/usr/lib/x86_64-linux-gnu/crtn.o",
+        "presence": "present"
+      },
+      {
+        "id": "book-docker-client",
+        "location": "/usr/bin/docker",
+        "presence": "present"
+      },
+      {
+        "id": "book-runtime-pin",
+        "location": ".chrono-harness/ci/book-runtime-image",
+        "presence": "present"
+      },
+      {
+        "id": "proof-python-runtime",
+        "location": ".chrono-harness/verification/proof-python.py",
+        "presence": "present"
+      },
+      {
+        "id": "installed-mise",
+        "location": ".chrono-harness/bin/mise",
+        "presence": "present"
+      }
+    ],
+    "credential_environment": [
+      "GH_TOKEN"
+    ]
+  },
+  "facts_git": {
+    "tool": "git"
+  },
+  "input_closure": {
+    "status": "incomplete",
+    "unresolved": [],
+    "bindings": [
+      {
+        "id": "execute-registration",
+        "consumer": "judge:registration",
+        "kind": "installed-judge-executable",
+        "inputs": [
+          "tool:chrono-judge-registration",
+          "input:installed-registration"
+        ]
+      },
+      {
+        "id": "execute-filemap",
+        "consumer": "judge:filemap",
+        "kind": "installed-judge-executable",
+        "inputs": [
+          "tool:chrono-judge-filemap",
+          "input:installed-filemap"
+        ]
+      },
+      {
+        "id": "execute-projects",
+        "consumer": "judge:projects",
+        "kind": "installed-judge-executable",
+        "inputs": [
+          "tool:chrono-judge-projects",
+          "input:installed-projects"
+        ]
+      },
+      {
+        "id": "execute-routes",
+        "consumer": "judge:routes",
+        "kind": "installed-judge-executable",
+        "inputs": [
+          "tool:chrono-judge-routes",
+          "input:installed-routes"
+        ]
+      },
+      {
+        "id": "execute-cost",
+        "consumer": "judge:cost",
+        "kind": "installed-judge-executable",
+        "inputs": [
+          "tool:chrono-judge-cost",
+          "input:installed-cost"
+        ]
+      },
+      {
+        "id": "execute-mixed",
+        "consumer": "judge:mixed",
+        "kind": "installed-judge-executable",
+        "inputs": [
+          "tool:chrono-judge-mixed",
+          "input:installed-mixed"
+        ]
+      },
+      {
+        "id": "execute-workflow",
+        "consumer": "judge:workflow",
+        "kind": "installed-judge-executable",
+        "inputs": [
+          "tool:chrono-judge-workflow",
+          "input:installed-workflow"
+        ]
+      },
+      {
+        "id": "canonical-check",
+        "consumer": "operation:validate.delta",
+        "kind": "canonical-check-runner",
+        "inputs": [
+          "tool:chrono-harness",
+          "input:installed-harness",
+          "tool:git",
+          "environment:CHRONO_CHECK_SOURCE",
+          "environment:PATH"
+        ]
+      },
+      {
+        "id": "local-input-acquisition",
+        "consumer": "operation:prepare.check.local",
+        "kind": "worktree-input-acquisition",
+        "inputs": [
+          "tool:chrono-worktree",
+          "input:installed-worktree",
+          "tool:chrono-inputs",
+          "input:installed-inputs",
+          "tool:git",
+          "environment:PATH",
+          "environment:HOME",
+          "environment:TMPDIR",
+          "environment:MISE_DATA_DIR",
+          "environment:MISE_CACHE_DIR",
+          "environment:MISE_STATE_DIR",
+          "environment:MISE_TRUSTED_CONFIG_PATHS",
+          "environment:RUSTUP_HOME",
+          "environment:CARGO_HOME",
+          "environment:CHRONO_CHECK_SOURCE",
+          "environment:GITHUB_EVENT_NAME",
+          "environment:GITHUB_EVENT_PATH",
+          "environment:CHRONO_WORKFLOW_REVISION",
+          "environment:GITHUB_WORKFLOW_REF",
+          "environment:GITHUB_REPOSITORY",
+          "environment:PANDOC",
+          "environment:TBOOK_PYTHON",
+          "environment:JAVA_HOME",
+          "environment:PLAYWRIGHT_BROWSERS_PATH",
+          "environment:RUSTUP_TOOLCHAIN",
+          "environment:SDKROOT",
+          "environment:DEVELOPER_DIR",
+          "environment:RUNNER_TEMP",
+          "environment:CHRONO_CI_DETECTION",
+          "environment:CHRONO_CI_NEEDS",
+          "environment:GITHUB_RUN_ID",
+          "environment:GITHUB_RUN_ATTEMPT",
+          "environment:GITHUB_JOB",
+          "environment:GH_TOKEN"
+        ]
+      },
+      {
+        "id": "ci-input-acquisition",
+        "consumer": "operation:prepare.check.ci",
+        "kind": "github-event-input-acquisition",
+        "inputs": [
+          "tool:chrono-ci",
+          "input:installed-ci",
+          "tool:chrono-judge-ci",
+          "input:installed-judge-ci",
+          "tool:chrono-inputs",
+          "input:installed-inputs",
+          "tool:git",
+          "environment:PATH",
+          "environment:HOME",
+          "environment:GITHUB_EVENT_NAME",
+          "environment:GITHUB_EVENT_PATH",
+          "environment:CHRONO_WORKFLOW_REVISION",
+          "environment:GITHUB_WORKFLOW_REF",
+          "environment:GITHUB_REPOSITORY",
+          "environment:CHRONO_CI_DETECTION",
+          "environment:CHRONO_CI_NEEDS",
+          "environment:GITHUB_RUN_ID",
+          "environment:GITHUB_RUN_ATTEMPT",
+          "environment:GITHUB_JOB",
+          "environment:GH_TOKEN",
+          "environment:TMPDIR",
+          "environment:MISE_DATA_DIR",
+          "environment:MISE_CACHE_DIR",
+          "environment:MISE_STATE_DIR",
+          "environment:MISE_TRUSTED_CONFIG_PATHS",
+          "environment:RUSTUP_HOME",
+          "environment:CARGO_HOME",
+          "environment:CHRONO_CHECK_SOURCE",
+          "environment:PANDOC",
+          "environment:TBOOK_PYTHON",
+          "environment:JAVA_HOME",
+          "environment:PLAYWRIGHT_BROWSERS_PATH",
+          "environment:RUSTUP_TOOLCHAIN",
+          "environment:SDKROOT",
+          "environment:DEVELOPER_DIR",
+          "environment:RUNNER_TEMP"
+        ]
+      },
+      {
+        "id": "harness-projections-toolchain",
+        "consumer": "test:harness-projections",
+        "kind": "verus-library-verification",
+        "inputs": [
+          "tool:verus",
+          "input:installed-verus",
+          "input:verus",
+          "input:verus-backend",
+          "input:verus-solver",
+          "input:verus-vstd-proof",
+          "input:verus-vstd-rlib",
+          "input:verus-builtin-rlib",
+          "input:verus-builtin-macros",
+          "input:verus-state-machine-macros",
+          "tool:sh",
+          "input:proof-shell",
+          "environment:RUSTUP_HOME",
+          "environment:RUSTUP_TOOLCHAIN"
+        ]
+      },
+      {
+        "id": "filemap-inventory-toolchain",
+        "consumer": "test:filemap-inventory",
+        "kind": "verus-library-verification",
+        "inputs": [
+          "tool:verus",
+          "input:installed-verus",
+          "input:verus",
+          "input:verus-backend",
+          "input:verus-solver",
+          "input:verus-vstd-proof",
+          "input:verus-vstd-rlib",
+          "input:verus-builtin-rlib",
+          "input:verus-builtin-macros",
+          "input:verus-state-machine-macros",
+          "tool:sh",
+          "input:proof-shell",
+          "environment:RUSTUP_HOME",
+          "environment:RUSTUP_TOOLCHAIN"
+        ]
+      },
+      {
+        "id": "tbook-runtime",
+        "consumer": "test:tbook",
+        "kind": "fixed-book-command-launcher",
+        "inputs": [
+          "tool:git",
+          "tool:python3",
+          "environment:GITHUB_REPOSITORY",
+          "environment:PATH",
+          "environment:TMPDIR",
+          "tool:book-check"
+        ]
+      },
+      {
+        "id": "template-manifest-runtime",
+        "consumer": "test:template-manifest",
+        "kind": "fixed-book-command-launcher",
+        "inputs": [
+          "tool:git",
+          "tool:python3",
+          "environment:GITHUB_REPOSITORY",
+          "environment:PATH",
+          "environment:TMPDIR",
+          "tool:book-check"
+        ]
+      },
+      {
+        "id": "harness-projections-linux-link",
+        "consumer": "test:harness-projections",
+        "kind": "native-projection-link-inputs",
+        "inputs": [
+          "input:proof-link-scrt1-o",
+          "input:proof-link-crti-o",
+          "input:proof-link-crtbegins-o",
+          "input:rust-libstd-4bd8b0308e1f99f0",
+          "input:rust-libpanic_unwind-072a34c08bc12667",
+          "input:rust-libobject-4bcd85facf037eba",
+          "input:rust-libmemchr-1fec00c701673c1f",
+          "input:rust-libaddr2line-8a038b7c45db2de3",
+          "input:rust-libgimli-f25cf4fe518f4ef1",
+          "input:rust-libcfg_if-3f78c2c1d6f4bf9b",
+          "input:rust-librustc_demangle-2dc77173c5a00d1a",
+          "input:rust-libstd_detect-b61a9821b16fd66e",
+          "input:rust-libhashbrown-0c4ccf5e6051bbdf",
+          "input:rust-librustc_std_workspace_alloc-0f74389fd2281667",
+          "input:rust-libminiz_oxide-36f9af426a2a3c5c",
+          "input:rust-libadler2-a392137aa95cb54e",
+          "input:rust-libunwind-fab0de4ea00c3e56",
+          "input:rust-liblibc-c019e9cc1f859970",
+          "input:rust-librustc_std_workspace_core-cf0c0bcf0b147c19",
+          "input:rust-liballoc-9bca7f26d7d58ece",
+          "input:rust-libcore-66dcf66899dde14b",
+          "input:rust-libcompiler_builtins-71eea97a2e2810b5",
+          "input:proof-link-libgcc-s-so",
+          "input:proof-link-libgcc-s-so-1",
+          "input:proof-link-libgcc-a",
+          "input:proof-link-libutil-a",
+          "input:proof-link-librt-a",
+          "input:proof-link-libpthread-a",
+          "input:proof-link-libm-so",
+          "input:proof-link-libm-so-6",
+          "input:proof-link-libmvec-so-1",
+          "input:proof-link-libdl-a",
+          "input:proof-link-libc-so",
+          "input:proof-link-libc-so-6",
+          "input:proof-link-libc-nonshared-a",
+          "input:proof-link-ld-linux-x86-64-so-2",
+          "input:proof-link-crtends-o",
+          "input:proof-link-crtn-o",
+          "tool:node",
+          "tool:python3",
+          "tool:git"
+        ]
+      },
+      {
+        "id": "filemap-inventory-linux-link",
+        "consumer": "test:filemap-inventory",
+        "kind": "native-projection-link-inputs",
+        "inputs": [
+          "input:proof-link-scrt1-o",
+          "input:proof-link-crti-o",
+          "input:proof-link-crtbegins-o",
+          "input:rust-libstd-4bd8b0308e1f99f0",
+          "input:rust-libpanic_unwind-072a34c08bc12667",
+          "input:rust-libobject-4bcd85facf037eba",
+          "input:rust-libmemchr-1fec00c701673c1f",
+          "input:rust-libaddr2line-8a038b7c45db2de3",
+          "input:rust-libgimli-f25cf4fe518f4ef1",
+          "input:rust-libcfg_if-3f78c2c1d6f4bf9b",
+          "input:rust-librustc_demangle-2dc77173c5a00d1a",
+          "input:rust-libstd_detect-b61a9821b16fd66e",
+          "input:rust-libhashbrown-0c4ccf5e6051bbdf",
+          "input:rust-librustc_std_workspace_alloc-0f74389fd2281667",
+          "input:rust-libminiz_oxide-36f9af426a2a3c5c",
+          "input:rust-libadler2-a392137aa95cb54e",
+          "input:rust-libunwind-fab0de4ea00c3e56",
+          "input:rust-liblibc-c019e9cc1f859970",
+          "input:rust-librustc_std_workspace_core-cf0c0bcf0b147c19",
+          "input:rust-liballoc-9bca7f26d7d58ece",
+          "input:rust-libcore-66dcf66899dde14b",
+          "input:rust-libcompiler_builtins-71eea97a2e2810b5",
+          "input:proof-link-libgcc-s-so",
+          "input:proof-link-libgcc-s-so-1",
+          "input:proof-link-libgcc-a",
+          "input:proof-link-libutil-a",
+          "input:proof-link-librt-a",
+          "input:proof-link-libpthread-a",
+          "input:proof-link-libm-so",
+          "input:proof-link-libm-so-6",
+          "input:proof-link-libmvec-so-1",
+          "input:proof-link-libdl-a",
+          "input:proof-link-libc-so",
+          "input:proof-link-libc-so-6",
+          "input:proof-link-libc-nonshared-a",
+          "input:proof-link-ld-linux-x86-64-so-2",
+          "input:proof-link-crtends-o",
+          "input:proof-link-crtn-o",
+          "tool:bash",
+          "tool:node",
+          "tool:python3",
+          "tool:git"
+        ]
+      },
+      {
+        "id": "book-image-runtime",
+        "consumer": "test:tbook",
+        "kind": "immutable-publishing-image",
+        "inputs": [
+          "tool:docker",
+          "input:book-docker-client",
+          "input:book-runtime-pin"
+        ]
+      },
+      {
+        "id": "manifest-image-runtime",
+        "consumer": "test:template-manifest",
+        "kind": "immutable-publishing-image",
+        "inputs": [
+          "tool:docker",
+          "input:book-docker-client",
+          "input:book-runtime-pin"
+        ]
+      },
+      {
+        "id": "harness-projections-python-runtime",
+        "consumer": "test:harness-projections",
+        "kind": "selected-python-proof-runtime",
+        "inputs": [
+          "input:proof-python-runtime",
+          "environment:PATH",
+          "environment:TBOOK_PYTHON",
+          "environment:TBOOK_REPLAY_PYTHON_SHA256"
+        ]
+      },
+      {
+        "id": "filemap-inventory-python-runtime",
+        "consumer": "test:filemap-inventory",
+        "kind": "selected-python-proof-runtime",
+        "inputs": [
+          "input:proof-python-runtime",
+          "environment:PATH",
+          "environment:TBOOK_PYTHON",
+          "environment:TBOOK_REPLAY_PYTHON_SHA256"
+        ]
+      },
+      {
+        "id": "compare-previous-manager",
+        "consumer": "operation:prepare.check.local",
+        "kind": "baseline-tool-identity",
+        "inputs": [
+          "tool:mise",
+          "input:installed-mise"
+        ]
+      }
+    ],
+    "scope": "selected-tests",
+    "coverage": {
+      "schema": "chrono-input-coverage/v1",
+      "required": [
+        {
+          "consumer": "judge:registration",
+          "domains": [
+            "execute-registration"
+          ]
+        },
+        {
+          "consumer": "judge:filemap",
+          "domains": [
+            "execute-filemap"
+          ]
+        },
+        {
+          "consumer": "judge:projects",
+          "domains": [
+            "execute-projects"
+          ]
+        },
+        {
+          "consumer": "judge:routes",
+          "domains": [
+            "execute-routes"
+          ]
+        },
+        {
+          "consumer": "judge:cost",
+          "domains": [
+            "execute-cost"
+          ]
+        },
+        {
+          "consumer": "judge:mixed",
+          "domains": [
+            "execute-mixed"
+          ]
+        },
+        {
+          "consumer": "judge:workflow",
+          "domains": [
+            "execute-workflow"
+          ]
+        },
+        {
+          "consumer": "operation:validate.delta",
+          "domains": [
+            "canonical-check"
+          ]
+        },
+        {
+          "consumer": "operation:prepare.check.local",
+          "domains": [
+            "local-input-acquisition"
+          ]
+        },
+        {
+          "consumer": "operation:prepare.check.ci",
+          "domains": [
+            "ci-input-acquisition"
+          ]
+        },
+        {
+          "consumer": "test:harness-projections",
+          "domains": [
+            "harness-projections-toolchain",
+            "harness-projections-linux-link",
+            "execution-environment"
+          ]
+        },
+        {
+          "consumer": "test:filemap-inventory",
+          "domains": [
+            "filemap-inventory-toolchain",
+            "filemap-inventory-linux-link",
+            "execution-environment"
+          ]
+        },
+        {
+          "consumer": "test:tbook",
+          "domains": [
+            "tbook-runtime",
+            "execution-environment"
+          ]
+        },
+        {
+          "consumer": "test:template-manifest",
+          "domains": [
+            "template-manifest-runtime",
+            "execution-environment"
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "consumer": "judge:registration",
+          "domain": "execute-registration",
+          "state": "bound",
+          "bindings": [
+            "execute-registration"
+          ],
+          "reason": "installed-judge-executable"
+        },
+        {
+          "consumer": "judge:filemap",
+          "domain": "execute-filemap",
+          "state": "bound",
+          "bindings": [
+            "execute-filemap"
+          ],
+          "reason": "installed-judge-executable"
+        },
+        {
+          "consumer": "judge:projects",
+          "domain": "execute-projects",
+          "state": "bound",
+          "bindings": [
+            "execute-projects"
+          ],
+          "reason": "installed-judge-executable"
+        },
+        {
+          "consumer": "judge:routes",
+          "domain": "execute-routes",
+          "state": "bound",
+          "bindings": [
+            "execute-routes"
+          ],
+          "reason": "installed-judge-executable"
+        },
+        {
+          "consumer": "judge:cost",
+          "domain": "execute-cost",
+          "state": "bound",
+          "bindings": [
+            "execute-cost"
+          ],
+          "reason": "installed-judge-executable"
+        },
+        {
+          "consumer": "judge:mixed",
+          "domain": "execute-mixed",
+          "state": "bound",
+          "bindings": [
+            "execute-mixed"
+          ],
+          "reason": "installed-judge-executable"
+        },
+        {
+          "consumer": "judge:workflow",
+          "domain": "execute-workflow",
+          "state": "bound",
+          "bindings": [
+            "execute-workflow"
+          ],
+          "reason": "installed-judge-executable"
+        },
+        {
+          "consumer": "operation:validate.delta",
+          "domain": "canonical-check",
+          "state": "bound",
+          "bindings": [
+            "canonical-check"
+          ],
+          "reason": "canonical-check-runner"
+        },
+        {
+          "consumer": "operation:prepare.check.local",
+          "domain": "local-input-acquisition",
+          "state": "bound",
+          "bindings": [
+            "local-input-acquisition",
+            "compare-previous-manager"
+          ],
+          "reason": "worktree-input-acquisition"
+        },
+        {
+          "consumer": "operation:prepare.check.ci",
+          "domain": "ci-input-acquisition",
+          "state": "bound",
+          "bindings": [
+            "ci-input-acquisition"
+          ],
+          "reason": "github-event-input-acquisition"
+        },
+        {
+          "consumer": "test:harness-projections",
+          "domain": "harness-projections-toolchain",
+          "state": "bound",
+          "bindings": [
+            "harness-projections-toolchain"
+          ],
+          "reason": "verus-library-verification"
+        },
+        {
+          "consumer": "test:filemap-inventory",
+          "domain": "filemap-inventory-toolchain",
+          "state": "bound",
+          "bindings": [
+            "filemap-inventory-toolchain"
+          ],
+          "reason": "verus-library-verification"
+        },
+        {
+          "consumer": "test:tbook",
+          "domain": "tbook-runtime",
+          "state": "bound",
+          "bindings": [
+            "tbook-runtime"
+          ],
+          "reason": "publication-test-tools"
+        },
+        {
+          "consumer": "test:template-manifest",
+          "domain": "template-manifest-runtime",
+          "state": "bound",
+          "bindings": [
+            "template-manifest-runtime"
+          ],
+          "reason": "publication-test-tools"
+        },
+        {
+          "consumer": "test:harness-projections",
+          "domain": "harness-projections-linux-link",
+          "state": "bound",
+          "bindings": [
+            "harness-projections-linux-link"
+          ],
+          "reason": "native-projection-link-inputs"
+        },
+        {
+          "consumer": "test:filemap-inventory",
+          "domain": "filemap-inventory-linux-link",
+          "state": "bound",
+          "bindings": [
+            "filemap-inventory-linux-link"
+          ],
+          "reason": "native-projection-link-inputs"
+        },
+        {
+          "consumer": "test:tbook",
+          "domain": "execution-environment",
+          "state": "bound",
+          "bindings": [
+            "book-image-runtime"
+          ],
+          "reason": "Fixed Docker executable and content-addressed read-only Linux image"
+        },
+        {
+          "consumer": "test:template-manifest",
+          "domain": "execution-environment",
+          "state": "bound",
+          "bindings": [
+            "manifest-image-runtime"
+          ],
+          "reason": "Fixed Docker executable and content-addressed read-only Linux image"
+        },
+        {
+          "consumer": "test:harness-projections",
+          "domain": "execution-environment",
+          "state": "bound",
+          "bindings": [
+            "harness-projections-python-runtime"
+          ],
+          "reason": "The selected interpreter, loaded CPython image and standard library are identified in the operation receipt. An explicit Python replay compares this identity before running the command. System-wide runtime equivalence is unestablished."
+        },
+        {
+          "consumer": "test:filemap-inventory",
+          "domain": "execution-environment",
+          "state": "bound",
+          "bindings": [
+            "filemap-inventory-python-runtime"
+          ],
+          "reason": "The selected interpreter, loaded CPython image and standard library are identified in the operation receipt. An explicit Python replay compares this identity before running the command. System-wide runtime equivalence is unestablished."
+        }
+      ]
+    }
+  },
+  "tools": [
+    {
+      "id": "git",
+      "program": "git",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ]
+    },
+    {
+      "id": "chrono-judge-filemap",
+      "program": ".chrono-harness/bin/chrono-judge-filemap",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ]
+    },
+    {
+      "id": "chrono-judge-registration",
+      "program": ".chrono-harness/bin/chrono-judge-registration",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ]
+    },
+    {
+      "id": "chrono-judge-mixed",
+      "program": ".chrono-harness/bin/chrono-judge-mixed",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ]
+    },
+    {
+      "id": "chrono-judge-projects",
+      "program": ".chrono-harness/bin/chrono-judge-projects",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ]
+    },
+    {
+      "id": "chrono-judge-routes",
+      "program": ".chrono-harness/bin/chrono-judge-routes",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ]
+    },
+    {
+      "id": "chrono-judge-ci",
+      "program": ".chrono-harness/bin/chrono-judge-ci",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ]
+    },
+    {
+      "id": "chrono-harness",
+      "program": ".chrono-harness/bin/chrono-harness",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ]
+    },
+    {
+      "id": "sh",
+      "program": "/usr/bin/dash",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "-c",
+        "test \"$(readlink -f /bin/sh)\" = /usr/bin/dash && exec dpkg-query -W dash"
+      ]
+    },
+    {
+      "id": "chrono-worktree",
+      "program": ".chrono-harness/bin/chrono-worktree",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ]
+    },
+    {
+      "id": "chrono-ci",
+      "program": ".chrono-harness/bin/chrono-ci",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ]
+    },
+    {
+      "id": "verus",
+      "program": ".chrono-harness/bin/verus",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ]
+    },
+    {
+      "id": "bash",
+      "program": "bash",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ]
+    },
+    {
+      "id": "chrono-judge-cost",
+      "program": ".chrono-harness/bin/chrono-judge-cost",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ]
+    },
+    {
+      "id": "chrono-judge-workflow",
+      "program": ".chrono-harness/bin/chrono-judge-workflow",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ]
+    },
+    {
+      "id": "chrono-inputs",
+      "program": ".chrono-harness/bin/chrono-inputs",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ]
+    },
+    {
+      "id": "python3",
+      "program": "python3",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "-c",
+        "import sys\nif sys.version_info < (3, 11):\n    sys.exit(f'Python >=3.11 required, found {sys.version.split()[0]} at {sys.executable}')\nprint('Python >=3.11')"
+      ]
+    },
+    {
+      "id": "node",
+      "program": "node",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "-e",
+        "const [major, minor] = process.versions.node.split('.').map(Number);\nif (major < 22 || (major === 22 && minor < 12)) {\n  console.error('Node.js >=22.12 required, found ' + process.version + ' at ' + process.execPath);\n  process.exit(1);\n}\nconsole.log('Node.js >=22.12');"
+      ]
+    },
+    {
+      "id": "docker",
+      "program": "/usr/bin/docker",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ]
+    },
+    {
+      "id": "book-check",
+      "program": "tools/ci/harness_check.py",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ]
+    },
+    {
+      "id": "mise",
+      "program": ".chrono-harness/bin/mise",
+      "resolution": "PATH-once",
+      "version_argv": [
+        "--version"
+      ]
+    }
+  ],
+  "semantic_fields": [],
+  "artifacts": [
+    {
+      "path": ".chrono-harness/state/",
+      "owner": "host",
+      "kind": "evidence",
+      "tracked": false
+    },
+    {
+      "path": ".chrono-harness/state/preparation/",
+      "owner": "host",
+      "kind": "check-result",
+      "tracked": false
+    },
+    {
+      "path": ".chrono-harness/bin/",
+      "owner": "host",
+      "kind": "installed-tools",
+      "tracked": false
+    },
+    {
+      "path": ".chrono-harness/state/template-proof/",
+      "owner": "host",
+      "kind": "proof-compiler-output",
+      "tracked": false
+    },
+    {
+      "path": ".chrono-harness/pr.json",
+      "owner": "host",
+      "kind": "pr-binding",
+      "tracked": false
+    },
+    {
+      "path": ".chrono-harness/pr-reminders.sqlite3",
+      "owner": "host",
+      "kind": "pr-reminder-state",
+      "tracked": false
+    },
+    {
+      "path": ".chrono-harness/pr-reminders.sqlite3-journal",
+      "owner": "host",
+      "kind": "pr-reminder-state",
+      "tracked": false
+    },
+    {
+      "path": ".chrono-harness/pr-reminders.sqlite3-wal",
+      "owner": "host",
+      "kind": "pr-reminder-state",
+      "tracked": false
+    },
+    {
+      "path": ".chrono-harness/pr-reminders.sqlite3-shm",
+      "owner": "host",
+      "kind": "pr-reminder-state",
+      "tracked": false
+    },
+    {
+      "path": ".cache/",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": ".venv/",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "_site/",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/figures/carry-rules.en.svg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/figures/carry-rules.zh.svg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/figures/factor-skeleton.en.svg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/figures/factor-skeleton.zh.svg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/figures/golden-rotation.en.svg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/figures/golden-rotation.zh.svg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/figures/phase-square.en.svg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/figures/phase-square.zh.svg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/figures/revival-log.en.svg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/figures/revival-log.zh.svg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/viz/golden-carry/.stills.json",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/viz/golden-carry/fig-cancel.en.jpg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/viz/golden-carry/fig-cancel.zh.jpg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/viz/golden-carry/fig-fill.en.jpg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/viz/golden-carry/fig-fill.zh.jpg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/viz/golden-carry/fig-map.en.jpg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/viz/golden-carry/fig-map.zh.jpg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/viz/golden-carry/fig-window.en.jpg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/viz/golden-carry/fig-window.zh.jpg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/viz/golden-carry/thumb.jpg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/viz/phase-torus/.stills.json",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/viz/phase-torus/fig-torus.en.jpg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/viz/phase-torus/fig-torus.zh.jpg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "books/example-monograph/viz/phase-torus/thumb.jpg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "build/",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "node_modules/",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "theme/film/__pycache__/",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "theme/generated/",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "theme/slides/styles/backdrop.jpg",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "theme/slides/styles/backdrop.json",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "tools/ci/__pycache__/",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "tools/container/__pycache__/",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "tools/tbook/__pycache__/",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    },
+    {
+      "path": "tools/tests/__pycache__/",
+      "owner": "publication",
+      "kind": "build-output",
+      "tracked": false
+    }
+  ],
+  "execution_units": {
+    "units": {
+      "book": {
+        "tests": [
+          "test:tbook",
+          "test:template-manifest"
+        ],
+        "report_path": ".chrono-harness/state/book/check.json"
+      },
+      "publication": {
+        "tests": [
+          "test:harness-projections",
+          "test:filemap-inventory"
+        ],
+        "report_path": ".chrono-harness/state/publication/check.json"
+      }
+    },
+    "shared_operations": {},
+    "report_path": ".chrono-harness/state/collection/check.json",
+    "collection_limits": {
+      "manifest_bytes": 8388608,
+      "report_bytes": 8388608
+    }
+  }
+}

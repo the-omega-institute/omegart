@@ -1,0 +1,258 @@
+{
+  "files": [
+    {"path": ".chrono-harness/filemap.project.json", "owner": "publication", "surface": "membership", "cost": "unmeasured", "edges": [{"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "docs/layer-chrono-pages/README.md", "owner": "publication", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/chrono-pages.manifest.json"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "docs/layer-chrono-pages/themes.md", "owner": "publication", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/chrono-pages.manifest.json"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "pages/chrono/home.html", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/chrono-pages.manifest.json"}, {"kind": "runtime-input", "to": "file:site.toml"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:chrono-pages-language-menu"}], "verification": {"role": "data", "roots": []}},
+    {"path": "pages/chrono/jacket.css", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/chrono-pages.manifest.json"}, {"kind": "runtime-input", "to": "file:site.toml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "pages/chrono/locales/zh/guide.html", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/chrono-pages.manifest.json"}, {"kind": "runtime-input", "to": "file:site.toml"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:chrono-pages-language-menu"}], "verification": {"role": "data", "roots": []}},
+    {"path": "pages/chrono/locales/zh/home.html", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/chrono-pages.manifest.json"}, {"kind": "runtime-input", "to": "file:site.toml"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:chrono-pages-language-menu"}], "verification": {"role": "data", "roots": []}},
+    {"path": "pages/chrono/project_pages.py", "owner": "chrono-pages-renderer", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/chrono-pages.manifest.json"}, {"kind": "runtime-input", "to": "file:site.toml"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:chrono-pages-language-menu"}], "verification": {"role": "program", "roots": [{"path": "pages/chrono/verification/language_menu.rs", "operation": "verify.chrono-pages-language-source"}]}},
+    {"path": "pages/chrono/public/guide/index.html", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/chrono-pages.manifest.json"}, {"kind": "runtime-input", "to": "file:site.toml"}, {"kind": "test-execution", "to": "test:tbook"}, {"kind": "test-execution", "to": "test:chrono-pages-language-menu"}], "verification": {"role": "data", "roots": []}},
+    {"path": "pages/chrono/reader_theme.py", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/chrono-pages.manifest.json"}, {"kind": "runtime-input", "to": "file:site.toml"}, {"kind": "test-execution", "to": "test:tbook"}]},
+    {"path": "pages/chrono/render_covers.mjs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/chrono-pages.manifest.json"}, {"kind": "runtime-input", "to": "file:site.toml"}, {"kind": "test-execution", "to": "test:tbook"}]},
+    {"path": "pages/chrono/styles/base.css", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/chrono-pages.manifest.json"}, {"kind": "runtime-input", "to": "file:site.toml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "pages/chrono/styles/chronoai.css", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/chrono-pages.manifest.json"}, {"kind": "runtime-input", "to": "file:site.toml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "pages/chrono/styles/cma.css", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/chrono-pages.manifest.json"}, {"kind": "runtime-input", "to": "file:site.toml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "pages/chrono/styles/fonts/geist-OFL.txt", "owner": "publication", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/chrono-pages.manifest.json"}, {"kind": "runtime-input", "to": "file:site.toml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "pages/chrono/styles/fonts/geist-latin-wght-normal.woff2", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/chrono-pages.manifest.json"}, {"kind": "runtime-input", "to": "file:site.toml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "pages/chrono/styles/fonts/inter-OFL.txt", "owner": "publication", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/chrono-pages.manifest.json"}, {"kind": "runtime-input", "to": "file:site.toml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "pages/chrono/styles/fonts/inter-latin-wght-normal.woff2", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/chrono-pages.manifest.json"}, {"kind": "runtime-input", "to": "file:site.toml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "pages/chrono/styles/fonts/inter-tight-OFL.txt", "owner": "publication", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/chrono-pages.manifest.json"}, {"kind": "runtime-input", "to": "file:site.toml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "pages/chrono/styles/fonts/inter-tight-latin-wght-normal.woff2", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/chrono-pages.manifest.json"}, {"kind": "runtime-input", "to": "file:site.toml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "pages/chrono/styles/fonts/mona-sans-OFL.txt", "owner": "publication", "surface": "documentation", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/chrono-pages.manifest.json"}, {"kind": "runtime-input", "to": "file:site.toml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "pages/chrono/styles/fonts/mona-sans-latin-wght-normal.woff2", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/chrono-pages.manifest.json"}, {"kind": "runtime-input", "to": "file:site.toml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "pages/chrono/styles/guide.css", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/chrono-pages.manifest.json"}, {"kind": "runtime-input", "to": "file:site.toml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "pages/chrono/styles/home.css", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/chrono-pages.manifest.json"}, {"kind": "runtime-input", "to": "file:site.toml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "pages/chrono/styles/library.css", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/chrono-pages.manifest.json"}, {"kind": "runtime-input", "to": "file:site.toml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "pages/chrono/styles/nyx.css", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/chrono-pages.manifest.json"}, {"kind": "runtime-input", "to": "file:site.toml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "pages/chrono/styles/reader.css", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/chrono-pages.manifest.json"}, {"kind": "runtime-input", "to": "file:site.toml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "pages/chrono/verification/language_menu.rs", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/chrono-pages.manifest.json"}, {"kind": "test-execution", "to": "test:chrono-pages-language-menu"}], "verification": {"role": "specification", "roots": [{"path": "pages/chrono/verification/language_menu.rs", "operation": "verify.chrono-pages-language-source"}]}},
+    {"path": "pages/chrono/verification/test_language_menu.py", "owner": "chrono-pages-language-menu", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:template.d/chrono-pages.manifest.json"}, {"kind": "test-execution", "to": "test:chrono-pages-language-menu"}], "verification": {"role": "program", "roots": [{"path": "pages/chrono/verification/language_menu.rs", "operation": "verify.chrono-pages-language-source"}]}},
+    {"path": "static/site-theme.css", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:site.toml"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "template.d/chrono-pages.manifest.json", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:tools/ci/testing.py"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}},
+    {"path": "template.d/chrono-pages.toml", "owner": "publication", "surface": "product", "cost": "unmeasured", "edges": [{"kind": "runtime-input", "to": "file:tools/tbook/template.py"}, {"kind": "test-execution", "to": "test:tbook"}], "verification": {"role": "data", "roots": []}}
+  ],
+  "owners": [
+    "chrono-pages-renderer",
+    "chrono-pages-language-menu"
+  ],
+  "scripts": [
+    {
+      "id": "chrono-pages-renderer",
+      "language": "python",
+      "path": "pages/chrono/project_pages.py",
+      "test_script": "chrono-pages-language-menu",
+      "actions": {
+        "verify": {
+          "operation": "verify.chrono-pages-language-source",
+          "tool": "verus",
+          "argv": [
+            "--crate-type=lib",
+            "--no-cheating",
+            "--no-external-by-default",
+            "--num-threads",
+            "2",
+            "--output-json",
+            "--compile",
+            "--emit=link=.chrono-harness/state/template-proof/verify.chrono-pages-language-source.rlib,dep-info=.chrono-harness/state/template-proof/verify.chrono-pages-language-source.rlib.d",
+            "pages/chrono/verification/language_menu.rs",
+            "-o",
+            ".chrono-harness/state/template-proof/verify.chrono-pages-language-source.rlib",
+            "-Zchecksum-hash-algorithm=sha256"
+          ],
+          "output_contract": {
+            "version": "0.2026.12.13.c2ee748",
+            "commit": "c2ee7483d80a0141c54b29955b53c1b4f8774bf6"
+          }
+        }
+      }
+    },
+    {
+      "id": "chrono-pages-language-menu",
+      "language": "python",
+      "path": "pages/chrono/verification/test_language_menu.py",
+      "tests_for": "chrono-pages-renderer",
+      "actions": {
+        "execute": {
+          "operation": "test.chrono-pages-language-menu",
+          "tool": "sh",
+          "argv": [
+            "-ec",
+            "exec \"${TBOOK_PYTHON:-python3}\" -B -m unittest discover -s pages/chrono/verification -p test_language_menu.py"
+          ]
+        }
+      }
+    }
+  ],
+  "project_edges": [
+    {
+      "from": "script:chrono-pages-renderer",
+      "kind": "test-execution",
+      "to": "test:chrono-pages-language-menu"
+    },
+    {
+      "from": "tool:verus",
+      "kind": "test-execution",
+      "to": "test:chrono-pages-language-menu"
+    },
+    {
+      "from": "tool:sh",
+      "kind": "test-execution",
+      "to": "test:chrono-pages-language-menu"
+    },
+    {
+      "from": "input:verus",
+      "kind": "test-execution",
+      "to": "test:chrono-pages-language-menu"
+    },
+    {
+      "from": "input:verus-backend",
+      "kind": "test-execution",
+      "to": "test:chrono-pages-language-menu"
+    },
+    {
+      "from": "input:verus-solver",
+      "kind": "test-execution",
+      "to": "test:chrono-pages-language-menu"
+    },
+    {
+      "from": "input:verus-vstd-proof",
+      "kind": "test-execution",
+      "to": "test:chrono-pages-language-menu"
+    },
+    {
+      "from": "input:verus-vstd-rlib",
+      "kind": "test-execution",
+      "to": "test:chrono-pages-language-menu"
+    },
+    {
+      "from": "input:verus-builtin-rlib",
+      "kind": "test-execution",
+      "to": "test:chrono-pages-language-menu"
+    },
+    {
+      "from": "input:verus-builtin-macros",
+      "kind": "test-execution",
+      "to": "test:chrono-pages-language-menu"
+    },
+    {
+      "from": "input:verus-state-machine-macros",
+      "kind": "test-execution",
+      "to": "test:chrono-pages-language-menu"
+    },
+    {
+      "from": "environment:RUSTUP_HOME",
+      "kind": "test-execution",
+      "to": "test:chrono-pages-language-menu"
+    },
+    {
+      "from": "environment:RUSTUP_TOOLCHAIN",
+      "kind": "test-execution",
+      "to": "test:chrono-pages-language-menu"
+    },
+    {
+      "from": "tool:python3",
+      "kind": "test-execution",
+      "to": "test:chrono-pages-language-menu"
+    },
+    {
+      "from": "environment:PATH",
+      "kind": "test-execution",
+      "to": "test:chrono-pages-language-menu"
+    },
+    {
+      "from": "environment:TBOOK_PYTHON",
+      "kind": "test-execution",
+      "to": "test:chrono-pages-language-menu"
+    }
+  ],
+  "execution_plans": {
+    "test:chrono-pages-language-menu": {
+      "operations": [
+        "prepare.publication-proof",
+        "verify.chrono-pages-language-source",
+        "test.chrono-pages-language-menu"
+      ],
+      "timeout_seconds": 300,
+      "output_limit_bytes": 2097152
+    }
+  },
+  "test_costs": [
+    {
+      "test": "chrono-pages-language-menu",
+      "cost": "unmeasured"
+    }
+  ],
+  "unit_tests": {
+    "publication": [
+      "test:chrono-pages-language-menu"
+    ]
+  },
+  "test_input_closure": {
+    "bindings": [
+      {
+        "id": "chrono-pages-language-proof",
+        "consumer": "test:chrono-pages-language-menu",
+        "kind": "verus-library-verification",
+        "inputs": [
+          "tool:verus",
+          "tool:sh",
+          "input:verus",
+          "input:verus-backend",
+          "input:verus-solver",
+          "input:verus-vstd-proof",
+          "input:verus-vstd-rlib",
+          "input:verus-builtin-rlib",
+          "input:verus-builtin-macros",
+          "input:verus-state-machine-macros",
+          "environment:RUSTUP_HOME",
+          "environment:RUSTUP_TOOLCHAIN"
+        ]
+      },
+      {
+        "id": "chrono-pages-language-python",
+        "consumer": "test:chrono-pages-language-menu",
+        "kind": "language-menu-python-runtime",
+        "inputs": [
+          "tool:python3",
+          "tool:sh",
+          "environment:PATH",
+          "environment:TBOOK_PYTHON"
+        ]
+      }
+    ],
+    "coverage": {
+      "schema": "chrono-input-coverage/v1",
+      "required": [
+        {
+          "consumer": "test:chrono-pages-language-menu",
+          "domains": [
+            "chrono-pages-language-proof",
+            "chrono-pages-language-python"
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "consumer": "test:chrono-pages-language-menu",
+          "domain": "chrono-pages-language-proof",
+          "state": "bound",
+          "bindings": [
+            "chrono-pages-language-proof"
+          ],
+          "reason": "Compile the registered Verus library against the selected verifier, solver, proof libraries and Rust toolchain."
+        },
+        {
+          "consumer": "test:chrono-pages-language-menu",
+          "domain": "chrono-pages-language-python",
+          "state": "bound",
+          "bindings": [
+            "chrono-pages-language-python"
+          ],
+          "reason": "Execute the HTML parser and the renderer under the Python interpreter selected by the test command."
+        }
+      ]
+    }
+  }
+}

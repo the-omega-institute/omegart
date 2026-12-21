@@ -1,0 +1,8 @@
+[template]
+name = "chrono-pages"
+repo = "ChronoAIProject/chrono-pages-template"
+version = "1.4.1"
+tag_prefix = "chrono-pages-v"
+
+[managed]
+paths = ["pages/chrono/", "docs/layer-chrono-pages/"]

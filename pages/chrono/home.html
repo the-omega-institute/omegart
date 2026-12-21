@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build a project homepage, documentation and a book catalogue on GitHub Pages with Chrono Pages.">
+  <title>Chrono Pages</title>
+  <link rel="stylesheet" data-route="theme" href="site-theme.css">
+  <link rel="stylesheet" data-route="layout" href="./styles/home.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="brand" data-route="home" href="./" aria-current="page">Chrono Pages</a>
+      <nav aria-label="Main navigation">
+        <a data-route="guide" href="project/guide/">Setup guide</a>
+        <a data-route="catalogue" href="library/">Book catalogue</a>
+        <!-- language menu -->
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+    <section class="hero" aria-labelledby="intro-title">
+      <div>
+        <h1 id="intro-title">A home for your project.</h1>
+        <p class="intro">Publish your homepage, project documentation and books at one GitHub Pages address.</p>
+        <a class="primary" data-route="guide" href="project/guide/">Configure your site <span aria-hidden="true">↗</span></a>
+      </div>
+      <figure class="publication">
+        <figcaption>Published paths within this site</figcaption>
+        <dl>
+          <div class="route"><dt>Project homepage</dt><dd><code data-path="home">./</code></dd></div>
+          <div class="route"><dt>Setup guide</dt><dd><a data-route="guide" href="project/guide/"><code data-path="guide">project/guide/</code></a></dd></div>
+          <div class="route"><dt>Book catalogue</dt><dd><a data-route="catalogue" href="library/"><code data-path="catalogue">library/</code></a></dd></div>
+        </dl>
+      </figure>
+    </section>
+    <section class="features" aria-labelledby="features-title">
+      <h2 id="features-title">Make the site yours</h2>
+      <div class="details">
+        <div>
+          <h3>Bring your own homepage</h3>
+          <p>Point <code>site.toml</code> to the HTML file that introduces your project.</p>
+        </div>
+        <div>
+          <h3>Publish a documentation build</h3>
+          <p>Mount your docs output under its own path. <a data-route="guide" href="project/guide/#sdk">See the SDK example</a>.</p>
+        </div>
+        <div>
+          <h3>Choose a theme</h3>
+          <p>Pick a palette and typeface in <code>site-theme.css</code> for the homepage, guide and book catalogue.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap site-footer">
+    <span>Chrono Pages</span>
+    <a href="https://github.com/ChronoAIProject/chrono-pages-template">View on GitHub <span aria-hidden="true">↗</span></a>
+  </footer>
+</body>
+</html>

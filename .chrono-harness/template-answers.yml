@@ -1,0 +1,95 @@
+_commit: v0.2.8
+_src_path: gh:chrono-harness/chrono-harness-copier
+dependabot_auto_merge: true
+dependabot_compatible_only: false
+dependabot_updates:
+-   commit-message:
+        prefix: ci(deps)
+    directories:
+    - /
+    - /.github/actions/**
+    groups:
+        chrono-host-bootstrap:
+            patterns:
+            - chrono-harness/chrono-harness-host-bootstrap
+        chrono-host-release:
+            patterns:
+            - chrono-harness/chrono-harness-host-release
+        chrono-pr:
+            patterns:
+            - chrono-harness/chrono-harness-pr
+        github-actions:
+            patterns:
+            - '*'
+    package-ecosystem: github-actions
+    schedule:
+        interval: daily
+-   commit-message:
+        prefix: build(deps)
+    directory: /
+    groups:
+        node:
+            patterns:
+            - '*'
+    package-ecosystem: npm
+    schedule:
+        interval: daily
+-   commit-message:
+        prefix: build(deps)
+    directories:
+    - /
+    - /theme/film
+    groups:
+        python:
+            patterns:
+            - '*'
+    package-ecosystem: pip
+    schedule:
+        interval: daily
+-   commit-message:
+        prefix: build(deps)
+    directory: /tools/container
+    package-ecosystem: docker
+    schedule:
+        interval: daily
+dev_branch: "main"
+features:
+- cache
+- ci
+- diagnostics
+- distribution
+- harness
+- host-bootstrap
+- host-release
+- inputs
+- instructions
+- judge-ci
+- judge-cost
+- judge-filemap
+- judge-mixed
+- judge-projects
+- registration
+- judge-routes
+- judge-workflow
+- pr
+- test-git
+- worktree
+- verus
+generate_check: false
+github_templates: true
+language: en
+local_check_retention: false
+manage_roadmap: true
+native_check_keep_seconds: 0
+portable_guides: false
+project_guide: ''
+publisher_workflow: Release
+release_plan: {}
+repository: "ChronoAIProject/chrono-pages-template"
+required_check: Check
+roadmap_actions_lock: false
+rust_contracts: false
+strict_host_adapters: {}
+tool_install_channels: stable
+tool_versions: {}
+worktree_maintenance: false

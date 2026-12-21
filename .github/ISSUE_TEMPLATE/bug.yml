@@ -1,0 +1,37 @@
+name: Report a bug
+description: Report an error in the tools, builds, interactions or publication.
+labels: [bug]
+title: "fix: "
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Where did you see the problem?
+      description: Give the file path, page link, command or output format.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce and observed result
+      description: Include the smallest input that reproduces the issue, the steps and relevant logs.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result and acceptance criteria
+      description: List one observable result per checkbox.
+      value: '- [ ] '
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment and versions
+      description: Include the commit, template version, operating system or browser. For toolchain issues, include the output of ./tbook doctor.
+  - type: textarea
+    id: related
+    attributes:
+      label: Related work
+      description: Link related issues and pull requests you found in this or other repositories and include any supporting material.

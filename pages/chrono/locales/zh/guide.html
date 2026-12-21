@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="使用 Chrono Pages 配置项目首页、主题和文档挂载。">
+  <title>设置指南 · Chrono Pages</title>
+  <link rel="stylesheet" data-route="theme" href="../../site-theme.css">
+  <link rel="stylesheet" data-route="layout" href="../../styles/guide.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="brand" data-route="home" href="../../">Chrono Pages</a>
+      <nav aria-label="主导航">
+        <a data-route="guide" href="./" aria-current="page">设置指南</a>
+        <a data-route="catalogue" href="../../library/">图书目录</a>
+        <!-- language menu -->
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+    <header class="intro">
+      <h1>设置站点</h1>
+      <p>在 <code>site.toml</code> 中选择项目首页，并指定与图书目录一起发布的文档目录。</p>
+    </header>
+    <div class="layout">
+      <nav class="contents" aria-labelledby="contents-title">
+        <h2 id="contents-title">本页目录</h2>
+        <ul>
+          <li><a href="#install">安装模板层</a></li>
+          <li><a href="#homepage">设置首页</a></li>
+          <li><a href="#theme">选择主题</a></li>
+          <li><a href="#sdk">挂载 SDK 文档</a></li>
+          <li><a href="#preview">构建与预览</a></li>
+        </ul>
+      </nav>
+      <div class="instructions">
+        <section id="install">
+          <h2>安装模板层</h2>
+          <p>通过 <strong>Use this template</strong> 创建的仓库已经包含 Chrono Pages 及站点配置。在已有的 tbook 书库中，可以用以下命令安装这一层。</p>
+          <pre tabindex="0"><code>./tbook template install chrono-pages \
+  --source https://github.com/ChronoAIProject/chrono-pages-template.git</code></pre>
+          <p>安装后，将下面的设置加入自己的 <code>site.toml</code>，再创建 <code>static/site-theme.css</code>。</p>
+        </section>
+        <section id="homepage">
+          <h2>设置首页</h2>
+          <p>示例首页与指南提供中英文版。将以下设置合并到 <code>site.toml</code> 已有的配置表。</p>
+          <pre tabindex="0"><code>[site]
+languages = ["en", "zh"]
+homepage = "pages/chrono/home.html"
+stylesheet = "site-theme.css"
+post_build = ["python3", "pages/chrono/reader_theme.py"]
+
+[site.mounts]
+project = "pages/chrono/public"
+styles = "pages/chrono/styles"</code></pre>
+          <p>从站点根地址进入时，浏览器会打开所选语言的项目首页。当前语言的书目位于 <code data-path="catalogue">library/</code>。要使用自己的 HTML 首页，将 <code>homepage</code> 指向该文件在仓库中的路径。</p>
+          <p>在 <code>[site.title]</code> 和 <code>[site.tagline]</code> 中分别填写书目的标题和简介。</p>
+        </section>
+        <section id="theme">
+          <h2>选择主题</h2>
+          <p>在 <code>static/site-theme.css</code> 中加入以下一行。将 <code>chronoai</code> 换成 <code>nyx</code> 或 <code>cma</code> 即可更换配色和字体。</p>
+          <pre tabindex="0"><code>@import url("styles/chronoai.css");</code></pre>
+          <p>导入路径相对于发布站点根目录的样式表。tbook 生成的书目和书籍介绍页也使用这份样式。</p>
+        </section>
+        <section id="sdk">
+          <h2>挂载 SDK 文档</h2>
+          <p>以 Nyx Assistant SDK 为例，先在 SDK 项目中运行 <code>npm run build:site</code>。将产物放在书库根目录下的 <code>site/dist/</code>，再在 <code>[site.mounts]</code> 中加入以下一行。</p>
+          <pre tabindex="0"><code>sdk = "site/dist"</code></pre>
+          <p>在 SDK 的 Pages 作业中，将已配置的 tbook 项目检出到 <code>website/</code> 并安装其构建依赖。然后从 SDK 根目录运行以下命令。</p>
+          <pre tabindex="0"><code>npm ci
+npm run build:site
+mkdir -p website/site
+cp -R site/dist website/site/
+(cd website &amp;&amp; ./tbook build site)</code></pre>
+          <p>将 Pages 产物的上传路径设为 <code>website/_site</code>。从首页链接到站点的 <code>sdk/</code> 目录，即可打开双语 SDK 文档。</p>
+        </section>
+        <section id="preview">
+          <h2>构建与预览</h2>
+          <pre tabindex="0"><code>./tbook build site
+./tbook serve</code></pre>
+          <p>打开首页、指南和<a data-route="catalogue" href="../../library/">图书目录</a>检查导航。在仓库的 Pages 设置中选择 GitHub Actions 即可部署。</p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="wrap site-footer">
+    <a data-route="home" href="../../">← Chrono Pages 首页</a>
+    <a href="https://github.com/ChronoAIProject/chrono-pages-template">在 GitHub 上查看 <span aria-hidden="true">↗</span></a>
+  </footer>
+</body>
+</html>

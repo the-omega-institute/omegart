@@ -1,0 +1,161 @@
+:root {
+  color-scheme: dark;
+  --page-bg: var(--bg, #10141d);
+  --page-fg: var(--fg, #eef2f6);
+  --page-accent: var(--accent, #a9d7ff);
+  --page-link: var(--text-accent, var(--page-accent));
+  --page-muted: var(--muted, color-mix(in srgb, var(--page-fg) 75%, var(--page-bg)));
+  --page-line: var(--line, color-mix(in srgb, var(--page-fg) 19%, var(--page-bg)));
+  --page-panel: var(--panel, color-mix(in srgb, var(--page-bg) 94%, var(--page-fg)));
+  background: var(--page-bg);
+  color: var(--page-fg);
+  font-family: var(--font, system-ui, sans-serif);
+  line-height: 1.55;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: inherit; text-underline-offset: .22em; }
+a:hover { color: var(--page-link); }
+a:focus-visible { outline: 2px solid var(--page-link); outline-offset: 5px; }
+code { font-family: var(--font-mono, ui-monospace, monospace); }
+
+.skip-link {
+  position: absolute;
+  inset-block-start: .75rem;
+  inset-inline-start: .75rem;
+  z-index: 1;
+  padding: .6rem 1rem;
+  background: var(--page-bg);
+  color: var(--page-fg);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus { transform: none; }
+.wrap { width: min(100% - 3rem, 75rem); margin-inline: auto; }
+
+.masthead { border-block-end: 1px solid var(--page-line); }
+
+.masthead .wrap, .site-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  padding-block: 1.25rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .7rem;
+  text-decoration: none;
+  font-weight: 750;
+  letter-spacing: -.015em;
+}
+
+.brand::before {
+  content: "";
+  width: .9rem;
+  height: .9rem;
+  border: 1px solid var(--page-accent);
+  background: linear-gradient(135deg, transparent 47%, var(--page-accent) 48% 55%, transparent 56%);
+}
+
+nav { display: flex; gap: .6rem 1.6rem; flex-wrap: wrap; }
+nav a, .site-footer { color: var(--page-muted); font-size: .9rem; }
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2.5rem, 7vw, 6rem);
+  padding-block: clamp(3.75rem, 9vw, 8rem);
+}
+
+h1, h2, h3, p { margin: 0; }
+
+h1 {
+  max-width: 12ch;
+  font-size: clamp(3.2rem, 7vw, 6.7rem);
+  font-weight: 740;
+  line-height: .98;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+.intro {
+  max-width: 37ch;
+  margin-block: 1.8rem 2.25rem;
+  color: var(--page-muted);
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+}
+
+.primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.4rem;
+  padding: .72rem 1rem;
+  background: var(--page-accent);
+  color: var(--on-accent, var(--page-bg));
+  border: 1px solid var(--page-accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.primary:hover { background: var(--page-bg); }
+
+.publication {
+  margin: 0;
+  border: 1px solid var(--page-line);
+  border-block-start: 2px solid var(--page-accent);
+  background: var(--page-panel);
+}
+
+.publication figcaption {
+  padding: 1.2rem clamp(1rem, 3vw, 2rem);
+  border-block-end: 1px solid var(--page-line);
+  color: var(--page-muted);
+  font-size: .9rem;
+}
+
+.publication dl { margin: 0; padding-inline: clamp(1rem, 3vw, 2rem); }
+
+.route {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: .25rem 1rem;
+  padding-block: 1.35rem;
+}
+
+.route + .route { border-block-start: 1px solid var(--page-line); }
+.route dt { font-weight: 650; }
+.route dd { margin: 0; color: var(--page-link); font-size: .88rem; }
+
+.features {
+  padding-block: 2rem 3.5rem;
+  border-block: 1px solid var(--page-line);
+}
+
+.features h2 {
+  margin-block-end: 1.7rem;
+  font-size: clamp(1.7rem, 3vw, 2.5rem);
+  line-height: 1.15;
+  letter-spacing: -.025em;
+}
+
+.details { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem 2.5rem; }
+.details h3 { margin-block-end: .35rem; font-size: 1.05rem; }
+.details p { color: var(--page-muted); max-width: 36ch; }
+.details a { color: var(--page-link); }
+
+@media (max-width: 48rem) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .details { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 24rem) {
+  .wrap { width: calc(100% - 2rem); }
+  .route { grid-template-columns: minmax(0, 1fr); }
+}

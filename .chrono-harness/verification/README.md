@@ -1,0 +1,69 @@
+# 绿色模板首次设置登记
+
+绿色模板新仓的维护者执行 `mise run harness-setup`。通用安装器由 Copier 生成。模板自己的任务调用同一次安装所选的 bootstrap，完成当前 origin 的仓库绑定，并处理宿主选用的检查保留策略。
+
+| 路径 | 负责方与输入 | 使用方与操作 | 成本 |
+| --- | --- | --- | --- |
+| `template_setup.rs` | 绿色模板。此整 crate 包含生产判定、独立边界预期及投影器 | `check.sh` 证明及编译，投影供正常首次设置执行 | 未测 |
+| `../setup.sh` | 绿色模板。从 `template_setup.rs` 投影，读取 mise 设置、配置与实际工具文件，也接收 CI 的固定安装 Action 输出 | `harness-setup` 和模板发布作业执行 `prepare-template` 并处理可选的宿主保留脚本 | CI 增加一次已安装程序的摘要核对 |
+| `../../.config/mise/conf.d/template-bootstrap.toml` | 绿色模板。从同一根投影，读取 mise 平台及安装器选择回执或固定配方 | mise 注册 `harness-setup` 并提供实际平台摘要 | 未测 |
+| `../check-template-host.sh` | 绿色模板。从同一根投影，读取首次设置后的链接、mise 工具请求和 PR 配置 | 模板发布作业在发布仓核对当前 GitHub 宿主并读取提醒 | 未测 |
+| `../install-tools.sh` 与 `../template-answers.yml` | Copier 发行及本模板工具选项 | `harness-setup` 安装所选工具和产生回执 | 未测 |
+| `../../.config/mise/conf.d/chrono-harness.toml` 与 `../../.config/mise/conf.d/selected-chrono-harness.toml` | 固定工具、摘要及 Copier 投影的动态覆盖 | mise 安装工具，`template-bootstrap.toml` 读取对应平台摘要 | 未测 |
+| `check.sh` | 绿色模板。使用固定工具、同一源码及三份跟踪的投影 | FILEMAP 的 setup 证明操作执行整 crate 证明及逐字比较 | 未测 |
+
+模板检出完成 `mise run harness-setup` 后，用 `sh .chrono-harness/verification/check.sh` 运行首次设置的证明和投影核对。证明根在编译时读入检出中的三份投影，投影器将这些字节与新生成的文件逐一比较。修改证明定义后给该命令加 `--write` 刷新三份投影。证明使用固定配方中的 Verus `0.2026.04.24.f8e1704`、同发行 vstd 与 Rust `1.95.0`，参数为 `--no-cheating --no-external-by-default --compile --edition=2021`，证明根为 `template_setup.rs`。运行输出由 Verus 和比较命令直接提供。临时编译物由命令退出时清理。
+
+工作流使用安装 Action 的可执行文件和配方路径运行 `sh .chrono-harness/setup.sh "$platform" "$BOOTSTRAP" "$BOOTSTRAP_PIN"`。本地任务只传入平台。脚本在执行前核对实际二进制的 SHA-256。
+
+mise 提供平台、禁用工具的引号列表、安装路径与固定配置。动态回执由安装器按 Linux、macOS 顺序写入。平台合同为 Linux x64 和 macOS arm64。系统 SHA-256 工具报告文件摘要，`cmp` 比较含前缀及换行的完整值。执行期间 mise 位置的可执行文件需保持稳定，临时可执行文件位于本次私有目录。POSIX shell 传递系统命令、mise、`prepare-template` 以及保留策略脚本的实际失败。成功后的宿主输出与失败时未绑定仓库，由运行真实入口的绿仓验收。
+
+工作流在检出根运行 `sh .chrono-harness/check-template-host.sh "$GITHUB_REPOSITORY" "$HOST_BRANCH" "$CHRONO_PR"`。前两个参数来自当前 GitHub 事件，第三个是按工作流固定 Action 核对 SHA-256 后的程序路径。系统 `readlink -n` 返回链接的目标字节，命令替换使用后缀保留目标内的末尾换行。mise 的 `ls --current --json http:chrono-pr` 返回有效配置所请求的版本，包含已选但缺失的版本，关闭或未选装时返回空数组。jq 解码数组和宿主配置，并用同一种紧凑 JSON 编码比较仓库与分支。链接或宿主绑定不符时退出 1。成功时退出 0。读取选择、定位工具、解析 JSON 或读取提醒失败时，保留对应命令的诊断及退出值。派生仓使用随源码发行的投影，模板仓负责 Verus 证明和生成核对。
+
+## Localized catalogue publication
+
+`publication_boundary.rs` proves the decision for one configured language. A site with more than one language emits its catalogue only if no book slug matches after case folding. For each emission, both byte operands are the rendered page. With a deterministic SHA-256 primitive, different bytes can match a stored digest only if the two byte sequences have the same SHA-256 value.
+
+The emitter projects the four ownership decisions and the two byte operands into `tools/tbook/publication_boundary.py`. The site assembler uses that module for route selection and to write and hash each localized index. The boundary takes Python's case folding, filesystem operations, and `hashlib.sha256(...).hexdigest()` as primitives. The live site tests check the assembler's inputs and outputs, including a configured slug outside the current build, a post-build edit, and a media-only rebuild.
+
+The native `test:harness-projections` plan runs strict Verus with checksum dep-info for the root, generated module, assembler, and live test module. It then compiles a temporary emitter, compares its output byte for byte, and runs the selected Python tests with a fresh bytecode cache path. The executable stays in the temporary check directory. To regenerate the Python module, compile the root with `mise exec -- verus --no-cheating --no-external-by-default --compile --edition=2021 -o <temporary-executable> .chrono-harness/verification/publication_boundary.rs` and run the executable with `--write` from the checkout root. Refresh the template manifest with `./tbook template manifest`.
+
+The file inventory proof checks the publication planner’s classification of the native file checks, the Pages workflow and an unknown workflow. Its executable compares the Python decisions and exercises the planner on both directions of a template upgrade.
+
+## Copier installer and Dependabot
+
+The Books publisher runs the setup projection and Copier replay in its existing Ubuntu release job.
+The release job fetches Copier v0.2.8 and verifies its Git commit is
+`e0d2304125012e007ea1a0d6f480d0441b97230e`. It compiles the strict Verus proof
+and compares its selection output with `render-selection.jinja` at the pinned commit.
+Book upgrades also check that their template status identifies edits to managed programs.
+
+The replay uses the installed Copier 9.19.1 and the checkout's
+`.chrono-harness/template-answers.yml` to render and compare the actual installer
+byte for byte. When the host selects a later stable Copier tag, the replay also
+renders that exact official release and checks the installed bytes and workflow
+against both renders. The newer tag requires access to the official Copier
+repository. The byte comparison covers the entry script, fetch helper, JSON request and selected mise tools.
+It compares the real Dependabot admission expression with the
+render, then checks the book-only manifest refresh and the head passed to
+the GraphQL auto-merge mutation. The scheduled stable update has its own workflow and Python
+boundary checks. The registered verification operation creates a fresh Python environment and installs the wheels pinned in `copier-requirements.txt`. Pip checks the SHA-256 of every wheel before the installer replay.
+The replay creates its render and executables in one temporary directory and
+removes it on exit.
+
+
+## Native proof environments
+
+The registered proof operations run with the tools selected by the project environment.
+Verus, the Rust toolchain and platform linker inputs use the native registrations.
+Copier verifies the pinned wheels and compares its rendered output with the checkout.
+Ordinary book operations use the dependencies selected by the book action.
+
+For each Python proof, the retained operation stderr records the running Python version,
+resolved executable, loaded CPython image, standard library and their combined SHA-256.
+To compare that Python input with an earlier run, set `TBOOK_REPLAY_PYTHON_SHA256` to
+the value in its original receipt before invoking the same check. On a mismatch the proof
+command does not start. The fingerprint covers the interpreter, its runtime image and
+the names and bytes of standard-library files used by the isolated virtual environment.
+Toolchain, SDK, wheel and project input evidence remains with its respective verifier.
+The Python receipt makes no assertion about other system libraries or fonts.

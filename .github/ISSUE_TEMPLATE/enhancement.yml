@@ -1,0 +1,32 @@
+name: Request an enhancement
+description: Propose a feature, workflow or maintenance improvement.
+labels: [enhancement]
+title: "feat: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem should this solve?
+      description: Describe the use case and the current limitation.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal and scope
+      description: Describe the expected result, what it affects and which template or book repository owns the change.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: List one verifiable result per checkbox, including any migration or compatibility requirements.
+      value: '- [ ] '
+    validations:
+      required: true
+  - type: textarea
+    id: related
+    attributes:
+      label: Related work and alternatives
+      description: Link relevant issues and pull requests in other repositories and describe alternatives you considered.

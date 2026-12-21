@@ -1,0 +1,128 @@
+@import url("./library.css");
+@import url("./reader.css");
+
+/* mdBook owns --bg and --fg in the reader. Both can read the project canvas
+   through --tr-void and --tr-ink without creating a variable cycle. */
+:root {
+  --bg: var(--chrono-bg);
+  --fg: var(--chrono-fg);
+}
+
+:root:where(:not(.light, .rust, .coal, .ayu)) {
+  color-scheme: dark;
+  --tr-void: var(--chrono-bg);
+  --tr-void-deep: var(--chrono-bg);
+  --tr-stage: var(--panel);
+  --tr-panel: var(--panel);
+  --tr-panel-solid: var(--panel);
+  --tr-sheet: var(--panel-raised);
+  --tr-panel-edge: var(--line);
+  --tr-line-hot: var(--line);
+  --tr-ink: var(--chrono-fg);
+  --tr-dim: var(--muted);
+  --tr-faint: var(--subtle);
+  --tr-cyan: var(--text-accent);
+  --tr-magenta: var(--text-accent);
+  --tr-on-accent: var(--on-accent);
+  --tr-font-display: var(--font-heading);
+  --tr-font-body: var(--font);
+  --tr-font-body-latin: var(--font);
+  --tr-fx-glow-amber: none;
+  --tr-fx-glow-ok: none;
+  --tr-fx-scanlines: none;
+  --tr-fx-aurora: none;
+  --tr-fx-glow-cyan: none;
+  --tr-fx-glow-cyan-strong: none;
+}
+
+:where(html) {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+}
+
+:where(body) {
+  margin: 0;
+}
+
+:where(h1, h2, h3) {
+  font-family: var(--font-heading);
+}
+
+:where(button, input, select, textarea) {
+  font: inherit;
+}
+
+:where(a:any-link) {
+  color: var(--text-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+:where(a:any-link:hover) {
+  color: var(--fg);
+}
+
+:where(:root:not(.light, .rust, .coal, .ayu)) :focus-visible {
+  outline: 2px solid var(--text-accent);
+  outline-offset: 3px;
+}
+
+.masthead nav { align-items: center; }
+
+.project-languages {
+  position: relative;
+  font-size: .9rem;
+}
+.project-languages > summary {
+  cursor: pointer;
+  padding: .35rem .55rem;
+  border: 1px solid var(--line);
+}
+.project-languages > ul {
+  position: absolute;
+  inset-block-start: calc(100% + .3rem);
+  inset-inline-end: 0;
+  z-index: 2;
+  min-inline-size: 100%;
+  inline-size: max-content;
+  margin: 0;
+  padding: .2rem;
+  list-style: none;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.masthead .project-languages a {
+  display: block;
+  padding: .35rem .55rem;
+  color: var(--fg);
+  text-decoration: none;
+}
+.masthead .project-languages a:hover,
+.masthead .project-languages a:focus-visible {
+  background: var(--panel-raised);
+}
+.masthead .project-languages a[aria-current="page"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Catalogue controls use the source fill and foreground together. */
+.skip,
+.langs a[aria-current="page"],
+.btn:hover,
+.btn.solid {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.book .cover-link:focus-visible,
+.mcard .thumb:focus-visible {
+  outline-offset: -3px;
+}
+
+:where(:root:not(.light, .rust, .coal, .ayu)) nyx-assistant {
+  --nyx-accent: var(--text-accent);
+  --nyx-action-surface: var(--accent);
+  --nyx-accent-text: var(--on-accent);
+}

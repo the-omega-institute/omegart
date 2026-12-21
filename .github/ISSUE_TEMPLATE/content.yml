@@ -1,0 +1,30 @@
+name: Correct book content
+description: Report an issue with a statement, proof, translation, source or media.
+title: "docs: "
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Book and location
+      description: Give the book slug, language, chapter path, environment ID or media card name.
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Current content and problem
+      description: Quote the passage or formula and explain what needs checking.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Suggested correction and evidence
+      description: Give the derivation, source location, DOI or frozen declaration GID. Identify whether the result is Lean-verified, has a written proof or remains open.
+    validations:
+      required: true
+  - type: textarea
+    id: related
+    attributes:
+      label: Affected editions and related work
+      description: List any other editions and media affected and link related issues or pull requests. Submit new formalization requests in the dedicated tracker.

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Configure a project homepage, theme and mounted documentation with Chrono Pages.">
+  <title>Setup guide · Chrono Pages</title>
+  <link rel="stylesheet" data-route="theme" href="../../site-theme.css">
+  <link rel="stylesheet" data-route="layout" href="../../styles/guide.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="brand" data-route="home" href="../../">Chrono Pages</a>
+      <nav aria-label="Main navigation">
+        <a data-route="guide" href="./" aria-current="page">Setup guide</a>
+        <a data-route="catalogue" href="../../library/">Book catalogue</a>
+        <!-- language menu -->
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+    <header class="intro">
+      <h1>Configure your site.</h1>
+      <p>Use <code>site.toml</code> to choose the HTML for your homepage and the folders to publish alongside your catalogue.</p>
+    </header>
+    <div class="layout">
+      <nav class="contents" aria-labelledby="contents-title">
+        <h2 id="contents-title">On this page</h2>
+        <ul>
+          <li><a href="#install">Install the layer</a></li>
+          <li><a href="#homepage">Replace the homepage</a></li>
+          <li><a href="#theme">Choose a theme</a></li>
+          <li><a href="#sdk">Mount SDK docs</a></li>
+          <li><a href="#preview">Build and preview</a></li>
+        </ul>
+      </nav>
+      <div class="instructions">
+        <section id="install">
+          <h2>Install the layer</h2>
+          <p>Repos created with <strong>Use this template</strong> already have the Chrono Pages layer and site configuration. Run this command to install the layer in an existing tbook repo that supports custom sites.</p>
+          <pre tabindex="0"><code>./tbook template install chrono-pages \
+  --source https://github.com/ChronoAIProject/chrono-pages-template.git</code></pre>
+          <p>The layer installs the example pages and styles. Set up the following entries in your own <code>site.toml</code> and create <code>static/site-theme.css</code>.</p>
+        </section>
+        <section id="homepage">
+          <h2>Replace the homepage</h2>
+          <p>The bundled homepage and guide have English and Chinese editions. Merge these settings into the existing tables in <code>site.toml</code>.</p>
+          <pre tabindex="0"><code>[site]
+languages = ["en", "zh"]
+homepage = "pages/chrono/home.html"
+stylesheet = "site-theme.css"
+post_build = ["python3", "pages/chrono/reader_theme.py"]
+
+[site.mounts]
+project = "pages/chrono/public"
+styles = "pages/chrono/styles"</code></pre>
+          <p>The root opens the project homepage in the selected language. Its catalogue is at <code data-path="catalogue">library/</code>. To publish your own HTML at the root, set <code>homepage</code> to its path in the repository.</p>
+          <p>Set the catalogue's title and description in <code>[site.title]</code> and <code>[site.tagline]</code>.</p>
+        </section>
+        <section id="theme">
+          <h2>Choose a theme</h2>
+          <p>Add the following line to <code>static/site-theme.css</code>. Replace <code>chronoai</code> with <code>nyx</code> or <code>cma</code> to change the palette and typography.</p>
+          <pre tabindex="0"><code>@import url("styles/chronoai.css");</code></pre>
+          <p>The import is relative to the stylesheet at the published site root. tbook also loads the stylesheet on the generated catalogue and book landing pages.</p>
+        </section>
+        <section id="sdk">
+          <h2>Mount SDK docs</h2>
+          <p>For a site such as Nyx Assistant SDK, run the SDK's <code>npm run build:site</code> before the tbook build. With the generated <code>site/dist/</code> at the repository root, add this entry to <code>[site.mounts]</code>.</p>
+          <pre tabindex="0"><code>sdk = "site/dist"</code></pre>
+          <p>In the SDK’s Pages build job, check out the configured tbook project at <code>website/</code> and install its build dependencies. Run these commands from the SDK root in that job’s fresh workspace.</p>
+          <pre tabindex="0"><code>npm ci
+npm run build:site
+mkdir -p website/site
+cp -R site/dist website/site/
+(cd website &amp;&amp; ./tbook build site)</code></pre>
+          <p>Set the upload path of the existing Pages artifact step to <code>website/_site</code>. Link to <code>sdk/</code> from your homepage to open the SDK’s bilingual site.</p>
+        </section>
+        <section id="preview">
+          <h2>Build and preview</h2>
+          <pre tabindex="0"><code>./tbook build site
+./tbook serve</code></pre>
+          <p>Open the homepage, the mounted guide and the <a data-route="catalogue" href="../../library/">catalogue</a>. For deployment, select GitHub Actions as the Pages source in the repository settings.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="wrap site-footer">
+    <a data-route="home" href="../../">← Chrono Pages home</a>
+    <a href="https://github.com/ChronoAIProject/chrono-pages-template">View on GitHub <span aria-hidden="true">↗</span></a>
+  </footer>
+</body>
+</html>
