@@ -76,7 +76,7 @@
     },
     {
       "path": "static/art/discover.js",
-      "owner": "publication",
+      "owner": "gallery-discovery",
       "surface": "product",
       "cost": "unmeasured",
       "edges": [
@@ -250,7 +250,7 @@
     },
     {
       "path": "pages/art/geometry.test.mjs",
-      "owner": "publication",
+      "owner": "gallery-geometry",
       "surface": "product",
       "cost": "unmeasured",
       "edges": [
