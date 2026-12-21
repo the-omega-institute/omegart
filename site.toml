@@ -9,7 +9,7 @@ base_url = ""
 # 站点界面语言；第一个为默认语言。每本书可以只启用其中一部分。
 languages = ["en", "zh"]
 # 路径以仓库根目录为基准。自定义首页发布后，生成的书目位于 library/。
-homepage = "pages/chrono/home.html"
+homepage = "pages/art/home.html"
 # 样式表使用发布路径。此文件由 static/ 复制到站点根目录。
 stylesheet = "site-theme.css"
 # 在线阅读页在站点组装后加载同一份样式。
@@ -24,16 +24,17 @@ nyx_assistant = true
 # film_release_only = true
 
 [site.mounts]
+three = "theme/viz/vendor"
 project = "pages/chrono/public"
 styles = "pages/chrono/styles"
 
 [site.title]
-zh = "Chrono Pages 图书目录"
-en = "Chrono Pages Library"
+zh = "Omega Art 图书目录"
+en = "Omega Art Library"
 
 [site.tagline]
-zh = "阅读区分 Lean 验证、书面证明与开放问题的示例专著"
-en = "Read sample monographs with Lean-verified results, written proofs and open questions"
+zh = "探索三维数学艺术"
+en = "Explore mathematical sculpture"
 
 [trureturing]
 # 形式化代码所在仓库。Lean 验证结果必须引用这里已冻结的声明；书面证明另有 DOI 与形式化请求。
@@ -52,7 +53,7 @@ order = ["example-monograph", "example-primer"]
 # repository shows its example books, so this is empty here; a books repository sets ["example-*"] to hide the
 # template's example books without deleting them, so that merging template changes with git never conflicts
 # over them.
-hide = []
+hide = ["example-*"]
 
 [figures]
 # 静态图在手机上（正文栏宽 358 px）最小的标签不到 10 px 时："warning"（默认）或 "error"（check 与 fig build 失败）。
