@@ -142,13 +142,17 @@ function saddle(k, a, b, c) {
 
 const families = [knot, loom, shell, saddle]
 
-export function discovery(n) {
+export function address(n) {
   if (!Number.isInteger(n) || n < 1 || n > 999999) throw new RangeError('Expected an integer from 1 to 999999')
-  const family = families[(n - 1) % 4]
   const index = Math.floor((n - 1) / 4)
   // Coprime stride permutes all 250000 tuples of sizes 10 × 25 × 25 × 40.
   // Keep this order stable so saved discover-N links replay the same work.
-  const rank = (134400 + index * 154337) % 250000
+  return { familyIndex: (n - 1) % 4, rank: (134400 + index * 154337) % 250000, index }
+}
+
+export function discovery(n) {
+  const { familyIndex, rank, index } = address(n)
+  const family = families[familyIndex]
   const work = family(rank % 10, Math.floor(rank / 10) % 25, Math.floor(rank / 250) % 25, Math.floor(rank / 6250))
   return { id: `discover-${n}`, group: 3, ...work, title: work.title.map(title => `${title} ${index + 1}`) }
 }
