@@ -1,0 +1,182 @@
+import * as T from '../three/three.module.min.js'
+import { sculpture } from './geometry.js'
+
+const root = document.documentElement
+const host = document.querySelector('#scene')
+let canvas = host.querySelector('canvas')
+const scene = new T.Scene()
+const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 12)
+camera.position.z = 6
+camera.updateMatrixWorld()
+const key = new T.DirectionalLight(0xfff3de, 3)
+key.position.set(2, 3, 5)
+scene.add(key, new T.HemisphereLight(0xd7eaff, 0x6f527f, 1.7))
+let model, renderer, ctx, pointer, animation, previous
+let pitch, yaw, zoom, aspect
+export const motion = matchMedia('(prefers-reduced-motion: reduce)')
+export let paused = motion.matches
+
+function paint2d() {
+  const half = canvas.height / 2
+  ctx.clearRect(0, 0, canvas.width, canvas.height)
+  ctx.lineWidth = 0.85
+  const pos = new T.Vector3(), color = new T.Color()
+  model.updateMatrix()
+  for (const part of model.children) {
+    if (!part.isLineSegments) continue
+    const { attributes, userData } = part.geometry
+    function vertex(i) {
+      pos.fromBufferAttribute(attributes.position, i).applyMatrix4(model.matrix)
+      return [canvas.width / 2 + half * pos.x, half * (1 - pos.y)]
+    }
+    if (!userData.paths) {
+      ctx.strokeStyle = part.material.color.getStyle()
+      ctx.beginPath()
+      for (let i = 0; i < attributes.position.count; i += 2) {
+        ctx.moveTo(...vertex(i))
+        ctx.lineTo(...vertex(i + 1))
+      }
+      ctx.stroke()
+      continue
+    }
+    for (const { first, steps } of userData.paths) {
+      ctx.strokeStyle = color.fromBufferAttribute(attributes.color, first + (steps >> 1)).getStyle()
+      ctx.beginPath()
+      ctx.moveTo(...vertex(first))
+      const stride = Math.max(1, Math.floor(steps / 100))
+      for (let j = stride; j < steps; j += stride) ctx.lineTo(...vertex(first + j))
+      ctx.lineTo(...vertex(first + steps))
+      ctx.stroke()
+    }
+  }
+}
+
+function request() {
+  if (!animation && !document.hidden) animation = requestAnimationFrame(frame)
+}
+
+function frame(now) {
+  animation = 0
+  if (!model) return
+  const running = !paused && !pointer && !document.querySelector('dialog[open]')
+  if (running && previous) yaw += Math.min(now - previous, 100) * 0.000145
+  previous = running ? now : 0
+  model.rotation.set(pitch, yaw, -0.14, 'XYZ')
+  model.scale.setScalar(Math.min(1, aspect) * zoom)
+  if (renderer) renderer.render(scene, camera)
+  else paint2d()
+  if (running) request()
+}
+
+function resize() {
+  const w = host.clientWidth, h = Math.max(1, host.clientHeight)
+  const dpr = Math.min(devicePixelRatio, 2, 1920 / Math.max(w, h))
+  aspect = w / h
+  camera.left = -aspect
+  camera.right = aspect
+  camera.updateProjectionMatrix()
+  if (renderer) renderer.setSize(w * dpr, h * dpr, false)
+  else {
+    canvas.width = w * dpr
+    canvas.height = h * dpr
+  }
+  request()
+}
+
+function fallback() {
+  renderer?.dispose()
+  renderer = null
+  const replacement = canvas.cloneNode()
+  canvas.replaceWith(replacement)
+  canvas = replacement
+  ctx = canvas.getContext('2d')
+  root.dataset.renderer = 'canvas'
+  pointer = null
+  resize()
+}
+
+const gl = canvas.getContext('webgl2', { antialias: true, alpha: true })
+if (gl) {
+  try {
+    renderer = new T.WebGLRenderer({ canvas, context: gl, alpha: true, antialias: true })
+    root.dataset.renderer = 'webgl'
+    canvas.addEventListener('webglcontextlost', fallback, { once: true })
+  } catch {
+    fallback()
+  }
+} else fallback()
+new ResizeObserver(resize).observe(host)
+document.addEventListener('visibilitychange', () => {
+  previous = 0
+  if (document.hidden) {
+    cancelAnimationFrame(animation)
+    animation = 0
+  } else request()
+})
+for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('close', request)
+
+export function reset() {
+  pitch = 0.51
+  yaw = -0.55
+  zoom = 0.94
+  request()
+}
+
+export function display(work) {
+  const next = sculpture(T, work)
+  if (model) {
+    scene.remove(model)
+    for (const part of model.children) {
+      part.geometry.dispose()
+      part.material.dispose()
+    }
+  }
+  model = next
+  scene.add(model)
+  root.dataset.work = work.id
+  reset()
+}
+
+export function pause(value) {
+  paused = value
+  previous = 0
+  request()
+}
+
+export function magnify(by) {
+  zoom = T.MathUtils.clamp(zoom * by, 0.5, 3)
+  request()
+}
+
+function rotate(x, y) {
+  yaw += x
+  pitch += y
+  request()
+}
+host.addEventListener('pointerdown', e => {
+  if (!e.isPrimary || e.button !== 0) return
+  host.setPointerCapture(e.pointerId)
+  pointer = e
+})
+host.addEventListener('pointermove', e => {
+  if (pointer?.pointerId !== e.pointerId) return
+  rotate((e.clientX - pointer.clientX) * 0.009, (e.clientY - pointer.clientY) * 0.009)
+  pointer = e
+})
+host.addEventListener('lostpointercapture', () => {
+  pointer = null
+  request()
+})
+host.addEventListener('wheel', e => {
+  if (e.ctrlKey) return
+  e.preventDefault()
+  magnify(Math.exp(-e.deltaY * 0.001))
+}, { passive: false })
+host.addEventListener('keydown', e => {
+  if (!e.key.startsWith('Arrow')) return
+  e.preventDefault()
+  e.stopPropagation()
+  rotate(({ ArrowLeft: -0.2, ArrowRight: 0.2 })[e.key] || 0,
+    ({ ArrowUp: -0.2, ArrowDown: 0.2 })[e.key] || 0)
+})
+resize()

@@ -1,0 +1,487 @@
+{
+  "files": [
+    {
+      "path": ".chrono-harness/filemap.gallery.json",
+      "owner": "publication",
+      "surface": "membership",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:gallery-geometry"
+        }
+      ],
+      "verification": {
+        "role": "data",
+        "roots": []
+      }
+    },
+    {
+      "path": "pages/art/acceptance.mjs",
+      "owner": "publication",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "runtime-input",
+          "to": "file:pages/art/home.html"
+        },
+        {
+          "kind": "runtime-input",
+          "to": "file:package-lock.json"
+        },
+        {
+          "kind": "test-execution",
+          "to": "test:tbook"
+        },
+        {
+          "kind": "test-execution",
+          "to": "test:gallery-geometry"
+        }
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": "pages/art/discovery.rs",
+            "operation": "verify.gallery-discovery"
+          }
+        ]
+      }
+    },
+    {
+      "path": "static/art/catalog.js",
+      "owner": "publication",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:tbook"
+        },
+        {
+          "kind": "test-execution",
+          "to": "test:gallery-geometry"
+        }
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": "pages/art/discovery.rs",
+            "operation": "verify.gallery-discovery"
+          }
+        ]
+      }
+    },
+    {
+      "path": "static/art/discover.js",
+      "owner": "gallery-discovery",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:tbook"
+        },
+        {
+          "kind": "test-execution",
+          "to": "test:gallery-geometry"
+        }
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": "pages/art/discovery.rs",
+            "operation": "verify.gallery-discovery"
+          }
+        ]
+      }
+    },
+    {
+      "path": "static/art/gallery.js",
+      "owner": "publication",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "runtime-input",
+          "to": "file:static/art/catalog.js"
+        },
+        {
+          "kind": "runtime-input",
+          "to": "file:static/art/discover.js"
+        },
+        {
+          "kind": "runtime-input",
+          "to": "file:static/art/stage.js"
+        },
+        {
+          "kind": "test-execution",
+          "to": "test:tbook"
+        },
+        {
+          "kind": "test-execution",
+          "to": "test:gallery-geometry"
+        }
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": "pages/art/discovery.rs",
+            "operation": "verify.gallery-discovery"
+          }
+        ]
+      }
+    },
+    {
+      "path": "static/art/geometry.js",
+      "owner": "publication",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "runtime-input",
+          "to": "file:static/art/live.js"
+        },
+        {
+          "kind": "test-execution",
+          "to": "test:tbook"
+        },
+        {
+          "kind": "test-execution",
+          "to": "test:gallery-geometry"
+        }
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": "pages/art/discovery.rs",
+            "operation": "verify.gallery-discovery"
+          }
+        ]
+      }
+    },
+    {
+      "path": "static/art/live.js",
+      "owner": "publication",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:tbook"
+        },
+        {
+          "kind": "test-execution",
+          "to": "test:gallery-geometry"
+        }
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": "pages/art/discovery.rs",
+            "operation": "verify.gallery-discovery"
+          }
+        ]
+      }
+    },
+    {
+      "path": "static/art/stage.js",
+      "owner": "publication",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "runtime-input",
+          "to": "file:static/art/geometry.js"
+        },
+        {
+          "kind": "runtime-input",
+          "to": "file:theme/viz/vendor/three.module.min.js"
+        },
+        {
+          "kind": "runtime-input",
+          "to": "file:theme/viz/vendor/three.core.min.js"
+        },
+        {
+          "kind": "test-execution",
+          "to": "test:tbook"
+        },
+        {
+          "kind": "test-execution",
+          "to": "test:gallery-geometry"
+        }
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": "pages/art/discovery.rs",
+            "operation": "verify.gallery-discovery"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pages/art/discovery.rs",
+      "owner": "publication",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:gallery-geometry"
+        }
+      ],
+      "verification": {
+        "role": "specification",
+        "roots": [
+          {
+            "path": "pages/art/discovery.rs",
+            "operation": "verify.gallery-discovery"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pages/art/geometry.test.mjs",
+      "owner": "gallery-geometry",
+      "surface": "product",
+      "cost": "unmeasured",
+      "edges": [
+        {
+          "kind": "test-execution",
+          "to": "test:gallery-geometry"
+        }
+      ],
+      "verification": {
+        "role": "program",
+        "roots": [
+          {
+            "path": "pages/art/discovery.rs",
+            "operation": "verify.gallery-discovery"
+          }
+        ]
+      }
+    }
+  ],
+  "owners": [
+    "gallery-discovery",
+    "gallery-geometry"
+  ],
+  "scripts": [
+    {
+      "id": "gallery-discovery",
+      "language": "javascript",
+      "path": "static/art/discover.js",
+      "test_script": "gallery-geometry",
+      "actions": {
+        "verify": {
+          "operation": "verify.gallery-discovery",
+          "tool": "verus",
+          "argv": [
+            "--crate-type=lib",
+            "--no-cheating",
+            "--no-external-by-default",
+            "--num-threads",
+            "2",
+            "--output-json",
+            "--compile",
+            "--emit=link=.chrono-harness/state/template-proof/verify.gallery-discovery.rlib,dep-info=.chrono-harness/state/template-proof/verify.gallery-discovery.rlib.d",
+            "pages/art/discovery.rs",
+            "-o",
+            ".chrono-harness/state/template-proof/verify.gallery-discovery.rlib",
+            "-Zchecksum-hash-algorithm=sha256"
+          ],
+          "output_contract": {
+            "version": "0.2026.12.13.c2ee748",
+            "commit": "c2ee7483d80a0141c54b29955b53c1b4f8774bf6"
+          }
+        }
+      }
+    },
+    {
+      "id": "gallery-geometry",
+      "language": "javascript",
+      "path": "pages/art/geometry.test.mjs",
+      "tests_for": "gallery-discovery",
+      "actions": {
+        "execute": {
+          "operation": "test.gallery-geometry",
+          "tool": "node",
+          "argv": [
+            "pages/art/geometry.test.mjs"
+          ]
+        }
+      }
+    }
+  ],
+  "project_edges": [
+    {
+      "from": "script:gallery-discovery",
+      "kind": "test-execution",
+      "to": "test:gallery-geometry"
+    },
+    {
+      "from": "tool:verus",
+      "kind": "test-execution",
+      "to": "test:gallery-geometry"
+    },
+    {
+      "from": "tool:sh",
+      "kind": "test-execution",
+      "to": "test:gallery-geometry"
+    },
+    {
+      "from": "input:verus",
+      "kind": "test-execution",
+      "to": "test:gallery-geometry"
+    },
+    {
+      "from": "input:verus-backend",
+      "kind": "test-execution",
+      "to": "test:gallery-geometry"
+    },
+    {
+      "from": "input:verus-solver",
+      "kind": "test-execution",
+      "to": "test:gallery-geometry"
+    },
+    {
+      "from": "input:verus-vstd-proof",
+      "kind": "test-execution",
+      "to": "test:gallery-geometry"
+    },
+    {
+      "from": "input:verus-vstd-rlib",
+      "kind": "test-execution",
+      "to": "test:gallery-geometry"
+    },
+    {
+      "from": "input:verus-builtin-rlib",
+      "kind": "test-execution",
+      "to": "test:gallery-geometry"
+    },
+    {
+      "from": "input:verus-builtin-macros",
+      "kind": "test-execution",
+      "to": "test:gallery-geometry"
+    },
+    {
+      "from": "input:verus-state-machine-macros",
+      "kind": "test-execution",
+      "to": "test:gallery-geometry"
+    },
+    {
+      "from": "environment:RUSTUP_HOME",
+      "kind": "test-execution",
+      "to": "test:gallery-geometry"
+    },
+    {
+      "from": "environment:RUSTUP_TOOLCHAIN",
+      "kind": "test-execution",
+      "to": "test:gallery-geometry"
+    },
+    {
+      "from": "tool:node",
+      "kind": "test-execution",
+      "to": "test:gallery-geometry"
+    },
+    {
+      "from": "environment:PATH",
+      "kind": "test-execution",
+      "to": "test:gallery-geometry"
+    }
+  ],
+  "execution_plans": {
+    "test:gallery-geometry": {
+      "operations": [
+        "prepare.publication-proof",
+        "verify.gallery-discovery",
+        "test.gallery-geometry"
+      ],
+      "timeout_seconds": 300,
+      "output_limit_bytes": 2097152
+    }
+  },
+  "test_costs": [
+    {
+      "test": "gallery-geometry",
+      "cost": "unmeasured"
+    }
+  ],
+  "unit_tests": {
+    "publication": [
+      "test:gallery-geometry"
+    ]
+  },
+  "test_input_closure": {
+    "bindings": [
+      {
+        "id": "gallery-verification",
+        "consumer": "test:gallery-geometry",
+        "kind": "verus-library-verification",
+        "inputs": [
+          "tool:verus",
+          "tool:sh",
+          "input:verus",
+          "input:verus-backend",
+          "input:verus-solver",
+          "input:verus-vstd-proof",
+          "input:verus-vstd-rlib",
+          "input:verus-builtin-rlib",
+          "input:verus-builtin-macros",
+          "input:verus-state-machine-macros",
+          "environment:RUSTUP_HOME",
+          "environment:RUSTUP_TOOLCHAIN"
+        ]
+      },
+      {
+        "id": "gallery-node",
+        "consumer": "test:gallery-geometry",
+        "kind": "gallery-node-runtime",
+        "inputs": [
+          "tool:node",
+          "environment:PATH"
+        ]
+      }
+    ],
+    "coverage": {
+      "schema": "chrono-input-coverage/v1",
+      "required": [
+        {
+          "consumer": "test:gallery-geometry",
+          "domains": [
+            "gallery-verification",
+            "gallery-node"
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "consumer": "test:gallery-geometry",
+          "domain": "gallery-verification",
+          "state": "bound",
+          "bindings": [
+            "gallery-verification"
+          ],
+          "reason": "Prove address bounds and bind the gallery sources with checksum dep-info."
+        },
+        {
+          "consumer": "test:gallery-geometry",
+          "domain": "gallery-node",
+          "state": "bound",
+          "bindings": [
+            "gallery-node"
+          ],
+          "reason": "Run the geometry assertions in Node using vendored Three.js."
+        }
+      ]
+    }
+  }
+}
