@@ -150,6 +150,8 @@ function release(group) {
   for (const part of group.children) {
     part.geometry.dispose()
     part.material.dispose()
+    // Occluded threads share the parent geometry and own their material.
+    for (const pass of part.children) pass.material.dispose()
   }
 }
 
@@ -196,7 +198,10 @@ function frame(now) {
 
 function resize() {
   const w = host.clientWidth, h = Math.max(1, host.clientHeight)
-  const dpr = Math.min(devicePixelRatio, 2, 1920 / Math.max(w, h))
+  // WebGL lines are one drawing-buffer pixel wide. Keep their density close
+  // to the 2x mobile view, including on high-density desktop screens.
+  const side = Math.max(w, h)
+  const dpr = Math.min(renderer ? Math.max(1, 840 / side) : devicePixelRatio, 2, 1920 / side)
   aspect = w / h
   water.width = sample.width = Math.min(540, w)
   water.height = sample.height = Math.max(2, Math.min(176, Math.floor(h / 3)))
