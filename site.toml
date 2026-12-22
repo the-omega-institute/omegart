@@ -29,8 +29,8 @@ project = "pages/chrono/public"
 styles = "pages/chrono/styles"
 
 [site.title]
-zh = "Omega Art 图书目录"
-en = "Omega Art Library"
+zh = "Omegart 图书目录"
+en = "Omegart Library"
 
 [site.tagline]
 zh = "探索三维数学艺术"

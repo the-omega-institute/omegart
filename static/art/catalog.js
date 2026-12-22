@@ -6,8 +6,7 @@ export const works = [
     description: [
       '从朱红与银白的丝束里各挑一根。沿着它们走一圈，会发现两根丝各自成圆，彼此恰好相扣一次。',
       'Pick one scarlet thread and one silver thread. Trace them all the way around and you’ll find two circles linked exactly once.'
-    ],
-    group: 0
+    ]
   },
   {
     id: 'arc-cell',
@@ -16,8 +15,7 @@ export const works = [
     description: [
       '二十面体的直棱间藏着一角穹顶。三道圆弧围出的三角形，竟有三个直角。',
       'A sliver of dome nestles among the straight edges of an icosahedron. Three arcs enclose a triangle with three right angles.'
-    ],
-    group: 0
+    ]
   },
   {
     id: 'klein',
@@ -26,8 +24,7 @@ export const works = [
     description: [
       '想象把一个横卧的八字沿圆环送回原处。它在途中转了半圈，两瓣恰好交换了位置。',
       'Imagine carrying a figure eight around a ring. A half turn along the way brings it home with its two lobes exchanged.'
-    ],
-    group: 0
+    ]
   },
   {
     id: 'golden-breath',
@@ -36,8 +33,7 @@ export const works = [
     description: [
       '立方体里凝住了一次呼吸。两道振动的频率之比等于黄金分割比，球面的起伏留下了它们相遇的一刻。',
       'The cube holds a single breath. Two waves whose frequencies are in the golden ratio leave a momentary imprint on the sphere.'
-    ],
-    group: 0
+    ]
   },
   {
     id: 'direction',
@@ -46,8 +42,7 @@ export const works = [
     description: [
       '从红色的一极穿过球心，便抵达冰蓝色的另一极。沿任意一条经线走，绕过半个球面也能到达同一个终点。',
       'A diameter runs from the red pole through the centre to the blue pole. Every meridian takes half a turn to cover the same journey.'
-    ],
-    group: 1
+    ]
   },
   {
     id: 'research',
@@ -56,8 +51,7 @@ export const works = [
     description: [
       '任挑一个顶点，五枚正三角形就在那里聚拢。换到其余十一个顶点，每一处都有同样的五瓣花。',
       'Five equilateral triangles gather at a single vertex. The same five petals open at each of the other eleven corners.'
-    ],
-    group: 1
+    ]
   },
   {
     id: 'books',
@@ -66,8 +60,7 @@ export const works = [
     description: [
       '第一页只有一条水平线。往后每页添上一项，五页纸就把指数曲线在零点附近的弧度一点点写了出来。',
       'The first page carries a horizontal line. Each page adds one term, and over five pages the bend of the exponential curve emerges near zero.'
-    ],
-    group: 1
+    ]
   },
   {
     id: 'studio',
@@ -76,8 +69,7 @@ export const works = [
     description: [
       '给立方体的八个角各配一个三位二进制数。每步只改一位，就能一笔走遍八角，最后回到起点。',
       'Give each corner of the cube a three-bit address. Change one bit at each step and a single stroke can visit all eight corners and return home.'
-    ],
-    group: 1
+    ]
   },
   {
     id: 'verification',
@@ -86,8 +78,7 @@ export const works = [
     description: [
       '在球面同一纬度上，沿经度每隔三分之一圈取一点。每一点都牵出一整圈纤维，三条环带在空间里交错而过。',
       'Take three equally spaced points on a circle of latitude. Each draws out a whole loop, weaving three bands through space.'
-    ],
-    group: 1
+    ]
   },
   {
     id: 'outreach',
@@ -96,8 +87,7 @@ export const works = [
     description: [
       '两顶球冠朝向不同的方向，轴线相隔六十八度。它们在球面上共有的那一小片，恰似一只睁开的眼睛。',
       'The axes of two spherical caps tilt sixty-eight degrees apart. The patch they share on the sphere takes the shape of an open eye.'
-    ],
-    group: 1
+    ]
   },
   {
     id: 'publication',
@@ -106,8 +96,7 @@ export const works = [
     description: [
       '沿每片三角形的边界同向描一圈。相邻两片在共边上留下相反的笔迹，彼此抵消后，只剩整张折页的轮廓。',
       'Trace every triangle in the same winding direction. On each shared edge the strokes run opposite ways and cancel, leaving the outline of the folded page.'
-    ],
-    group: 1
+    ]
   },
   {
     id: 'review',
@@ -116,8 +105,7 @@ export const works = [
     description: [
       '两道潮汐以黄金比例错开节拍。十六个时刻叠在同一颗球上，像一张留住了潮痕的长曝光照片。',
       'Two tides beat at frequencies in the golden ratio. Sixteen moments overlap on one sphere, like tide marks caught in a long exposure.'
-    ],
-    group: 1
+    ]
   },
   {
     id: 'form-mobius',
@@ -126,8 +114,7 @@ export const works = [
     description: [
       '纸带拧过三个半圈，再将两端接合。沿着边缘走一趟，两岸原来连成了同一条岸。',
       'Give a ribbon three half-twists and join the ends. Follow its edge and both shores turn out to be one.'
-    ],
-    group: 2
+    ]
   },
   {
     id: 'form-plane',
@@ -136,8 +123,7 @@ export const works = [
     description: [
       '从罗马曲面向博伊曲面形变，三瓣褶皱渐渐舒展。这件演绎将形变参数定在 0.87，留住花瓣将开未开的瞬间。',
       'Three folds open as the Roman surface deforms towards Boy’s surface. This study holds the deformation parameter at 0.87, just short of full bloom.'
-    ],
-    group: 2
+    ]
   },
   {
     id: 'form-klein',
@@ -146,8 +132,7 @@ export const works = [
     description: [
       '这件演绎用两种颜色标出两条莫比乌斯带。它们各自唯一的边沿同一个圆缝合，合成的曲面再也找不到边。',
       'Two colours pick out two Möbius strips in this study. Their single edges meet along one circle, leaving a surface with no boundary.'
-    ],
-    group: 2
+    ]
   },
   {
     id: 'form-hopf',
@@ -156,7 +141,6 @@ export const works = [
     description: [
       '三层环面里，纤维一边绕过环身，一边穿过环孔。每往外一层，起笔的角度就错开一点。',
       'On three nested tori, each fibre winds around the tube and through the central hole. Each layer begins at a slightly different angle.'
-    ],
-    group: 2
+    ]
   }
 ]

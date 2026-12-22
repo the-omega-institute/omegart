@@ -16,7 +16,7 @@ let pitch, yaw, zoom, aspect
 export const motion = matchMedia('(prefers-reduced-motion: reduce)')
 export let paused = motion.matches
 
-function paint2d() {
+function paint2d(canvas, ctx, model) {
   const half = canvas.height / 2
   ctx.clearRect(0, 0, canvas.width, canvas.height)
   ctx.lineWidth = 0.85
@@ -43,12 +43,44 @@ function paint2d() {
       ctx.strokeStyle = color.fromBufferAttribute(attributes.color, first + (steps >> 1)).getStyle()
       ctx.beginPath()
       ctx.moveTo(...vertex(first))
-      const stride = Math.max(1, Math.floor(steps / 100))
+      const stride = Math.max(1, Math.floor(steps / Math.min(100, half)))
       for (let j = stride; j < steps; j += stride) ctx.lineTo(...vertex(first + j))
       ctx.lineTo(...vertex(first + steps))
       ctx.stroke()
     }
   }
+}
+
+const opening = { pitch: 0.51, yaw: -0.55, roll: -0.14, zoom: 0.96 }
+const viewFor = id => id === 'hopf' ? { pitch: 1.38, yaw: -0.12, roll: -0.35, zoom: 0.98 } : opening
+function release(group) {
+  for (const part of group.children) {
+    part.geometry.dispose()
+    part.material.dispose()
+  }
+}
+
+// Reuse the fallback projection. Only the small raster survives each preview.
+const previews = new Map()
+export function thumbnail(work) {
+  const tile = document.createElement('canvas')
+  tile.width = 256
+  tile.height = 192
+  tile.setAttribute('aria-hidden', 'true')
+  const context = tile.getContext('2d')
+  if (previews.has(work.id)) {
+    context.drawImage(previews.get(work.id), 0, 0)
+  } else {
+    const group = sculpture(T, work)
+    const view = viewFor(work.id)
+    group.rotation.set(view.pitch, view.yaw, view.roll)
+    group.scale.setScalar(view.zoom)
+    paint2d(tile, context, group)
+    release(group)
+    if (previews.size >= 48) previews.delete(previews.keys().next().value)
+    previews.set(work.id, tile)
+  }
+  return tile
 }
 
 function request() {
@@ -59,12 +91,12 @@ function frame(now) {
   animation = 0
   if (!model) return
   const running = !paused && !pointer && !document.querySelector('dialog[open]')
-  if (running && previous) yaw += Math.min(now - previous, 100) * 0.000145
+  if (running && previous) yaw += Math.min(now - previous, 100) * 0.000085
   previous = running ? now : 0
-  model.rotation.set(pitch, yaw, -0.14, 'XYZ')
+  model.rotation.set(pitch, yaw, model.userData.view.roll)
   model.scale.setScalar(Math.min(1, aspect) * zoom)
   if (renderer) renderer.render(scene, camera)
-  else paint2d()
+  else paint2d(canvas, ctx, model)
   if (running) request()
 }
 
@@ -116,9 +148,10 @@ document.addEventListener('visibilitychange', () => {
 for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('close', request)
 
 export function reset() {
-  pitch = 0.51
-  yaw = -0.55
-  zoom = 0.94
+  pitch = model.userData.view.pitch
+  yaw = model.userData.view.yaw
+  zoom = model.userData.view.zoom
+  previous = 0
   request()
 }
 
@@ -126,12 +159,10 @@ export function display(work) {
   const next = sculpture(T, work)
   if (model) {
     scene.remove(model)
-    for (const part of model.children) {
-      part.geometry.dispose()
-      part.material.dispose()
-    }
+    release(model)
   }
   model = next
+  model.userData.view = viewFor(work.id)
   scene.add(model)
   root.dataset.work = work.id
   reset()
