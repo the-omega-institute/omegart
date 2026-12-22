@@ -43,16 +43,20 @@ function hopf(T, trace) {
   }
   for (let k = 0; k < 3; k++) {
     const centre = 0.28 + tau * k / 3
-    const palette = k === 1 ? [0xff4018, 0xff9166, 0xff2005] : [0xfff4de, 0xb3d8ff, 0xffffff]
+    const palette = [
+      [0xb5bdff, 0xe5f6ff, 0x9184ff],
+      [0xff4c33, 0xffbb8a, 0xfa2452],
+      [0xf8edde, 0xffffff, 0xffc4ab],
+    ][k]
     for (let i = -45; i <= 45; i++) {
       const offset = i / 45
       const latitude = 0.96 + 0.075 * sin(PI * offset)
       const longitude = centre + 0.38 * offset
       const rim = i % 15 === 0
       const colour = rim ? palette[1] : palette[i % 5 === 0 ? 2 : 0]
-      const gain = (rim ? 1.6 : 0.86 + 0.48 * cos(i * 2.4)) * (k === 1 ? 1.85 : 1)
+      const gain = (rim ? 1.35 : 0.78 + 0.53 * cos(i * 2.4)) * (k === 1 ? 1.65 : 1)
       trace(192, t => circle(t * tau, latitude, longitude), colour,
-        t => gain * (0.21 + 1.2 * cos(t * tau + offset * 1.2 + k) ** 4))
+        t => gain * (0.048 + 1.6 * cos(t * tau + offset * 1.2 + k) ** 4))
     }
   }
   trace(160, t => circle(t * tau, PI / 2, 0), 0xffad83)

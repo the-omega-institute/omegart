@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#090909">
-  <title>Omega Art · 数学艺术馆</title>
-  <link rel="icon" href="data:,">
+  <meta name="theme-color" content="#080914">
+  <meta name="description" content="Omegart is a living archive of mathematical forms.">
+  <title>Omegart · 数学艺术馆</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23ff8069' stroke-width='2'%3E%3Cellipse cx='20' cy='20' rx='18' ry='8'/%3E%3Cellipse cx='20' cy='20' rx='18' ry='8' transform='rotate(60 20 20)'/%3E%3Cellipse cx='20' cy='20' rx='18' ry='8' transform='rotate(120 20 20)'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="stylesheet" href="art/gallery.css">
 </head>
 <body>
@@ -116,56 +117,73 @@ SOFTWARE.
   <path d="M18 6 6 18" />
   <path d="m6 6 12 12" />
 </symbol>
-<symbol id="icon-zoom-in" viewBox="0 0 24 24">
-  <circle cx="11" cy="11" r="8" />
-  <line x1="21" x2="16.65" y1="21" y2="16.65" />
-  <line x1="11" x2="11" y1="8" y2="14" />
-  <line x1="8" x2="14" y1="11" y2="11" />
-</symbol>
-<symbol id="icon-zoom-out" viewBox="0 0 24 24">
-  <circle cx="11" cy="11" r="8" />
-  <line x1="21" x2="16.65" y1="21" y2="16.65" />
-  <line x1="8" x2="14" y1="11" y2="11" />
+<symbol id="icon-zoom-in" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="icon-zoom-out" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="icon-orbit" viewBox="0 0 24 24">
+  <path d="M9 17C4 16 1 14 1 12S6 7 12 7s11 2 11 5-3 4-8 5M6 13l4 4-4 3"/>
+  <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>
 </symbol>
 </svg>
   <main>
-    <div id="scene">
-      <canvas id="stage" tabindex="0" role="img"></canvas>
-    </div>
-    <header>
-      <a class="brand" href="./"><b>Ω</b> Omega Art</a>
+    <header class="masthead">
+      <a class="brand" href="./">
+        <svg viewBox="-24 -24 48 48" aria-hidden="true">
+          <ellipse id="loop" rx="22" ry="9"/>
+          <use href="#loop" transform="rotate(20)"/><use href="#loop" transform="rotate(40)"/>
+          <use href="#loop" transform="rotate(60)"/><use href="#loop" transform="rotate(80)"/>
+          <use href="#loop" transform="rotate(100)"/><use href="#loop" transform="rotate(120)"/>
+          <use href="#loop" transform="rotate(140)"/><use href="#loop" transform="rotate(160)"/>
+        </svg>Omegart
+      </a>
       <nav>
-        <button id="lang">EN</button>
         <button id="index" aria-haspopup="dialog"></button>
+        <button id="discover"></button>
+        <button id="favorites" aria-haspopup="dialog"></button>
+        <button id="lang">EN</button>
+        <button id="expand"></button>
       </nav>
     </header>
-    <div class="caption">
-      <div class="text" aria-live="polite">
-        <div class="tag" id="series"></div>
+    <div class="exhibit">
+      <div id="scene">
+        <canvas id="stage" tabindex="0" role="img" aria-describedby="gesture"></canvas>
+      </div>
+      <div class="caption" aria-live="polite" aria-atomic="true">
+        <div class="serial" id="count"></div>
         <h1 id="title"></h1>
+        <p id="subtitle"></p>
         <button id="info" aria-haspopup="dialog"></button>
       </div>
       <div class="tools">
-        <button id="out"></button><button id="in"></button><button id="reset"></button>
-        <button id="pause"></button><button id="save"></button><button id="expand"></button>
+        <button id="save"></button><button id="pause"></button>
+        <div class="zoom">
+          <button id="in"></button><button id="out"></button><button id="reset"></button>
+        </div>
       </div>
+      <p class="hint"><svg aria-hidden="true"><use href="#icon-orbit"/></svg><span id="gesture"></span></p>
     </div>
     <footer>
       <button id="prev"></button>
-      <output id="count"></output>
-      <div id="ruler" aria-hidden="true"></div>
+      <div id="strip"></div>
       <button id="next"></button>
-      <button id="discover"></button>
     </footer>
     <p role="status" id="notice"></p>
     <noscript>请启用 JavaScript 查看三维作品。 Enable JavaScript to view the collection.</noscript>
   </main>
   <dialog id="collection" aria-labelledby="index-title">
     <header><h2 id="index-title"></h2><button class="close"></button></header>
-    <div class="list"><div id="saved"></div><div id="permanent"></div></div>
+    <div id="list"></div>
+    <div class="pages">
+      <button id="back"></button>
+      <form id="jump">
+        <label for="position" id="jump-label"></label>
+        <input id="position" type="number" min="1" inputmode="numeric" required>
+        <button id="locate"></button>
+      </form>
+      <button id="forward"></button>
+    </div>
   </dialog>
   <dialog id="label" aria-labelledby="label-title">
-    <header><div class="tag" id="number"></div><button class="close"></button></header>
+    <header><div class="serial" id="number"></div><button class="close"></button></header>
     <h2 id="label-title"></h2>
     <p id="structure"></p>
     <p id="description"></p>

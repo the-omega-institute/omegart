@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import * as THREE from '../../theme/viz/vendor/three.module.min.js'
 import { works } from '../../static/art/catalog.js'
-import { address, discovery } from '../../static/art/discover.js'
+import { address, discovery, exhibition } from '../../static/art/discover.js'
 import { sculpture } from '../../static/art/geometry.js'
 
 for (const invalid of [0, -1, 1.5, NaN, 1000000]) {
@@ -32,3 +32,17 @@ for (const work of [...works, ...samples]) {
   }
 }
 console.log('Checked 999999 distinct parameter addresses and', works.length + samples.length, 'sculptures')
+
+const { at, position, size } = exhibition(works)
+assert.equal(size, 1000015)
+for (const id of ['bad', 'discover-0', 'discover-01', 'discover-1bad', 'discover-1000000']) {
+  assert.equal(position(id), 0)
+}
+assert.equal(at(3).id, 'discover-1')
+assert.equal(at(4).id, 'klein')
+assert.equal(at(24).id, 'discover-8')
+assert.equal(at(25).id, 'discover-9')
+assert.equal(at(size).id, 'discover-999999')
+for (const i of [...Array.from({ length: 25 }, (_, n) => n + 1), 29, 13078, size]) {
+  assert.equal(position(at(i).id), i)
+}

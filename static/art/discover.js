@@ -151,8 +151,24 @@ export function address(n) {
 }
 
 export function discovery(n) {
-  const { familyIndex, rank, index } = address(n)
+  const { familyIndex, rank } = address(n)
   const family = families[familyIndex]
   const work = family(rank % 10, Math.floor(rank / 10) % 25, Math.floor(rank / 250) % 25, Math.floor(rank / 6250))
-  return { id: `discover-${n}`, group: 3, ...work, title: work.title.map(title => `${title} ${index + 1}`) }
+  return { id: `discover-${n}`, ...work }
+}
+
+// Insert one variation after every pair of catalogue entries. The same wall
+// number drives the label, the thumbnail strip, the index and both arrows.
+export function exhibition(works) {
+  const intro = works.flatMap((w, i) => i % 2 ? [w, discovery((i + 1) / 2)] : [w])
+  const ids = new Map(intro.map((w, i) => [w.id, i + 1]))
+  const size = works.length + 999999
+  function position(id) {
+    if (ids.has(id)) return ids.get(id)
+    return /^discover-[1-9]\d{0,5}$/.test(id) ? works.length + Number(id.slice(9)) : 0
+  }
+  function at(i) {
+    return intro[i - 1] || discovery(i - works.length)
+  }
+  return { size, at, position }
 }
