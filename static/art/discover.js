@@ -143,8 +143,7 @@ function saddle(k, a, b, c) {
   }
 }
 
-// These four lanes preserve the original discover-N walk and camera selection.
-// Each structure owns its codes regardless of where a work appears on the walk.
+// Family order and the discover-N identifiers belong to the published geometry.
 const families = [
   { base: 'TORUSKNOT', draw: knot },
   { base: 'RULED', draw: loom },
@@ -171,6 +170,18 @@ export function discovery(n) {
   return { id: `discover-${n}`, code, familyIndex, ...work }
 }
 
+// Walk in suffix order across the four families. ENNEPER-230064 (the fourth
+// entry of row 230064) was never published, so it does not occupy a slot.
+const unpublished = 230064 * 4
+
+function orderedDiscovery(order) {
+  const i = order < unpublished ? order - 1 : order
+  const rank = Math.floor(i / 4)
+  // Recover the original geometry ID: 154337 × 168273 ≡ 1 (mod 250000).
+  const index = ((rank - offset + variants) * 168273) % variants
+  return discovery(4 * index + i % 4 + 1)
+}
+
 // Keep catalogue order separate from identity. Only the named works need a map.
 export function exhibition(works) {
   const slots = new Map()
@@ -188,9 +199,11 @@ export function exhibition(works) {
 
   // After every pair of named works, show one variation. Then continue the series.
   const pairs = Math.floor(works.length / 2)
+  const size = works.length + limit
   function at(i) {
-    if (i > works.length + pairs) return discovery(i - works.length)
-    return i % 3 === 0 ? discovery(i / 3) : works[i - 1 - Math.floor(i / 3)]
+    if (!Number.isInteger(i) || i < 1 || i > size) throw new RangeError('Invalid exhibition slot')
+    if (i > works.length + pairs) return orderedDiscovery(i - works.length)
+    return i % 3 === 0 ? orderedDiscovery(i / 3) : works[i - 1 - Math.floor(i / 3)]
   }
 
   function position(key) {
@@ -202,12 +215,11 @@ export function exhibition(works) {
     const lane = families.findIndex(f => f.base === match[1])
     const rank = Number(match[2]) - 1
     if (lane < 0 || rank < 0 || rank >= variants) return 0
-    // Undo the walk's permutation: 154337 × 168273 ≡ 1 (mod 250000).
-    const index = ((rank - offset + variants) * 168273) % variants
-    const n = 4 * index + lane + 1
-    if (n > limit) return 0
-    return n <= pairs ? 3 * n : works.length + n
+    const entry = 4 * rank + lane + 1
+    if (entry === unpublished) return 0
+    const order = entry < unpublished ? entry : entry - 1
+    return order <= pairs ? 3 * order : works.length + order
   }
 
-  return { size: works.length + limit, at, position }
+  return { size, at, position }
 }

@@ -111,13 +111,13 @@ export const works = [
     ]
   },
   {
-    code: 'HOPF-000003',
-    id: 'verification',
-    title: ['三巡', 'Three Orbits'],
-    name: ['Hopf 纤维的立体投影', 'Stereographic projection of Hopf fibres'],
+    code: 'HOPF-000002',
+    id: 'form-hopf',
+    title: ['重澜', 'Nested Tides'],
+    name: ['嵌套环面上的 Hopf 纤维', 'Hopf fibres on nested tori'],
     description: [
-      '在球面同一纬度上，沿经度每隔三分之一圈取一点。每一点都牵出一整圈纤维，三条环带在空间里交错而过。',
-      'Take three equally spaced points on a circle of latitude. Each draws out a whole loop, weaving three bands through space.'
+      '三层环面里，纤维一边绕过环身，一边穿过环孔。每往外一层，起笔的角度就错开一点。',
+      'On three nested tori, each fibre winds around the tube and through the central hole. Each layer begins at a slightly different angle.'
     ]
   },
   {
@@ -181,13 +181,13 @@ export const works = [
     ]
   },
   {
-    code: 'HOPF-000002',
-    id: 'form-hopf',
-    title: ['重澜', 'Nested Tides'],
-    name: ['嵌套环面上的 Hopf 纤维', 'Hopf fibres on nested tori'],
+    code: 'HOPF-000003',
+    id: 'verification',
+    title: ['三巡', 'Three Orbits'],
+    name: ['Hopf 纤维的立体投影', 'Stereographic projection of Hopf fibres'],
     description: [
-      '三层环面里，纤维一边绕过环身，一边穿过环孔。每往外一层，起笔的角度就错开一点。',
-      'On three nested tori, each fibre winds around the tube and through the central hole. Each layer begins at a slightly different angle.'
+      '在球面同一纬度上，沿经度每隔三分之一圈取一点。每一点都牵出一整圈纤维，三条环带在空间里交错而过。',
+      'Take three equally spaced points on a circle of latitude. Each draws out a whole loop, weaving three bands through space.'
     ]
   }
 ]

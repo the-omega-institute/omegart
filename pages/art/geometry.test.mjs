@@ -259,6 +259,18 @@ const published = {
   'fibonacci-bloom': 'FIBONACCI-000001',
   'chebyshev-weave': 'CHEBYSHEV-000001',
 }
+test('each structure starts at 000001 and follows its own published order', () => {
+  const { at } = exhibition(works)
+  const last = new Map()
+  for (let i = 1; i <= works.length + Math.floor(works.length / 2); i++) {
+    const [base, suffix] = at(i).code.split('-')
+    const next = (last.get(base) ?? 0) + 1
+    assert.equal(suffix, String(next).padStart(6, '0'), base)
+    last.set(base, next)
+  }
+  assert.equal(last.get('HOPF'), 3)
+})
+
 test('codes survive reordering and independent acquisitions in the same release', () => {
   assert.deepEqual(Object.fromEntries(works.map(w => [w.id, w.code])), published)
   const extra = [
@@ -278,19 +290,27 @@ test('codes survive reordering and independent acquisitions in the same release'
     }
     for (const entry of catalogue) assert.equal(at(position(entry.code)), entry)
     for (let n = 1; n <= 999999; n++) {
-      const slot = n <= Math.floor(catalogue.length / 2) ? 3 * n : catalogue.length + n
       const base = ['TORUSKNOT', 'RULED', 'SHELL', 'ENNEPER'][(n - 1) % 4]
       const { rank } = address(n)
       const code = base + '-' + String(rank + 1).padStart(6, '0')
+      // Count published entries before this code. Only ENNEPER-230064 is absent.
+      const order = rank * 4 + (n - 1) % 4 + 1 - Number(rank >= 230064)
+      const slot = order <= Math.floor(catalogue.length / 2) ? 3 * order : catalogue.length + order
       assert.equal(position(code), slot, code)
-      if (catalogue === works) assert.equal(at(slot).code, code)
+      if (catalogue === works) {
+        const work = at(slot)
+        assert.equal(work.code, code)
+        assert.equal(work.id, 'discover-' + n)
+      }
     }
-    assert.equal(at(size).code, 'SHELL-230064')
+    assert.equal(at(position('SHELL-230064') + 1).code, 'TORUSKNOT-230065')
+    assert.equal(at(size).code, 'ENNEPER-250000')
   }
 })
 
 test('unassigned codes and malformed links do not resolve', () => {
-  const { position } = exhibition(works)
+  const { position, at, size } = exhibition(works)
+  for (const slot of [0, size + 1]) assert.throws(() => at(slot), RangeError)
   for (const id of ['klein', '017', '1000009', 'discover-9', 'discover-0', 'discover-01', 'discover-1bad', 'discover-1000000',
     '000', '999999', '001x', '1.5', '-1', '1e2', '1000000', '2000000', '', null, 1,
     'HOPF-000000', 'PASCAL-0000010', 'FIBONACCI-1', 'TORUSKNOT-000000', 'SHELL-250001',

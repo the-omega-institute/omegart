@@ -38,6 +38,13 @@ function observeFrames() {
 }
 
 const permanent = new Map(works.map(w => [w.id, w.code]));
+// Published geometry IDs for suffixes 000001, 000002 and the edges of the walk.
+const firstRound = ['discover-435201', 'discover-435202', 'discover-435203', 'discover-435204'];
+const secondRound = ['discover-108293', 'discover-108294', 'discover-108295', 'discover-108296'];
+const [firstKnot, firstLoom, firstShell, firstSaddle] = firstRound;
+const thirdKnot = 'discover-781385';
+const lastSaddle = 'discover-762112';
+
 function codeOf(id) {
   if (id.startsWith('discover-')) {
     const i = Number(id.slice(9)) - 1;
@@ -79,11 +86,11 @@ async function readLabel(page, id) {
 
 async function tour(page, name, renderer) {
   const click = selector => page.locator(selector).click();
-  const ids = ['hopf', 'arc-cell', 'discover-1', 'klein', 'golden-breath', 'discover-2',
-    'pascal-sail', 'fibonacci-bloom', 'discover-3', 'chebyshev-weave', 'direction', 'discover-4',
-    'research', 'books', 'discover-5', 'studio', 'verification', 'discover-6',
-    'outreach', 'publication', 'discover-7', 'review', 'form-mobius', 'discover-8',
-    'form-plane', 'form-klein', 'discover-9', 'form-hopf'];
+  const ids = ['hopf', 'arc-cell', firstKnot, 'klein', 'golden-breath', firstLoom,
+    'pascal-sail', 'fibonacci-bloom', firstShell, 'chebyshev-weave', 'direction', firstSaddle,
+    'research', 'books', secondRound[0], 'studio', 'form-hopf', secondRound[1],
+    'outreach', 'publication', secondRound[2], 'review', 'form-mobius', secondRound[3],
+    'form-plane', 'form-klein', thirdKnot, 'verification'];
   assert.equal(await page.title(), '相生 · Omegart');
   await click('#index');
   const links = page.locator('#collection[open] #list a');
@@ -94,15 +101,15 @@ async function tour(page, name, renderer) {
   await click('#back');
   assert.equal(await links.first().getAttribute('href'), '#HOPF-000001');
   await click('#forward');
-  await click('#list a[href="#HOPF-000002"]');
-  await frame(page, renderer, 'form-hopf');
+  await click('#list a[href="#HOPF-000003"]');
+  await frame(page, renderer, 'verification');
   await click('#prev');
-  await frame(page, renderer, 'discover-9');
+  await frame(page, renderer, thirdKnot);
   await click('#next');
-  await frame(page, renderer, 'form-hopf');
+  await frame(page, renderer, 'verification');
   await page.reload({ waitUntil: 'networkidle' });
-  await frame(page, renderer, 'form-hopf');
-  await readLabel(page, 'form-hopf');
+  await frame(page, renderer, 'verification');
+  await readLabel(page, 'verification');
 
   const language = page.locator('html');
   const original = await language.getAttribute('lang');
@@ -110,16 +117,16 @@ async function tour(page, name, renderer) {
   assert.match(original, /^zh/i);
   await click('#lang');
   assert.equal(await language.getAttribute('lang'), 'en');
-  assert.equal(await page.title(), 'Nested Tides · Omegart');
+  assert.equal(await page.title(), 'Three Orbits · Omegart');
   assert.notEqual(await page.locator('#title').innerText(), title);
   await click('#lang');
   assert.equal(await language.getAttribute('lang'), original);
   assert.equal(await page.locator('#title').innerText(), title);
   if (name !== 'desktop') return;
   await page.keyboard.press('ArrowLeft');
-  await frame(page, renderer, 'discover-9');
+  await frame(page, renderer, thirdKnot);
   await page.keyboard.press('ArrowRight');
-  await frame(page, renderer, 'form-hopf');
+  await frame(page, renderer, 'verification');
   for (const id of ids) {
     await click('#index');
     if (id === 'hopf') await click('#back');
@@ -212,7 +219,7 @@ async function lighting(page) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await checkIdle(page, false);
   const failures = [];
-  for (const id of [...permanent.keys(), 'discover-1', 'discover-2', 'discover-3', 'discover-4']) {
+  for (const id of [...permanent.keys(), 'discover-1', 'discover-2', 'discover-3', 'discover-4', ...firstRound]) {
     await page.goto(new URL('#' + codeOf(id), page.url()).href);
     await frame(page, 'webgl', id);
     const { changed, drift, threads } = await page.locator('#stage').evaluate(sampleLighting, id === 'hopf');
@@ -248,6 +255,11 @@ async function catalogue(page, renderer, name) {
       await page.screenshot({ path: join(shots, name + '-' + id + '.png') });
     }
   }
+  // After SHELL-230064, skip the unpublished Enneper entry in both directions.
+  await page.locator('#next').click();
+  await frame(page, renderer, 'discover-673089');
+  await page.locator('#prev').click();
+  await frame(page, renderer, 'discover-999999');
   if (name !== 'desktop') return;
   await page.evaluate(() => localStorage.setItem('omegart', JSON.stringify({
     last: 'TORUSKNOT-193075', ids: ['KLEIN-000001', 'TORUSKNOT-193075'],
@@ -267,28 +279,28 @@ async function catalogue(page, renderer, name) {
 async function discoveries(page, renderer, name) {
   const click = selector => page.locator(selector).click();
   await click('#index');
-  await page.locator('#position').fill('TORUSKNOT-134401');
+  await page.locator('#position').fill('TORUSKNOT-000001');
   await click('#locate');
-  await frame(page, renderer, 'discover-1');
-  const first = await readLabel(page, 'discover-1');
+  await frame(page, renderer, firstKnot);
+  const first = await readLabel(page, firstKnot);
   await click('#save');
   await page.locator('#save[aria-pressed=true]').waitFor();
   await click('#next');
   await frame(page, renderer, 'klein');
   await click('#prev');
-  await frame(page, renderer, 'discover-1');
+  await frame(page, renderer, firstKnot);
   await click('#near');
   await click('#strip a[href="#SPHERICAL-000001"]');
   await frame(page, renderer, 'arc-cell');
   if (name !== 'phone') await page.reload({ waitUntil: 'networkidle' });
   await click('#more');
   await click('#favorites');
-  await click('#list a[href="#TORUSKNOT-134401"]');
-  await frame(page, renderer, 'discover-1');
-  assert.equal(await readLabel(page, 'discover-1'), first);
+  await click('#list a[href="#TORUSKNOT-000001"]');
+  await frame(page, renderer, firstKnot);
+  assert.equal(await readLabel(page, firstKnot), first);
   await click('#more');
   await click('#discover');
-  await page.waitForFunction(() => document.documentElement.dataset.work !== 'discover-1');
+  await page.waitForFunction(id => document.documentElement.dataset.work !== id, firstKnot);
   const random = await page.locator('html').getAttribute('data-work');
   await page.reload({ waitUntil: 'networkidle' });
   await frame(page, renderer, random);
@@ -300,10 +312,10 @@ async function discoveries(page, renderer, name) {
     assert.equal(await page.locator('#list a').count(), 0);
     await page.keyboard.press('Escape');
   }
-  for (const n of [2, 3, 4]) {
-    await page.goto(new URL('#' + codeOf('discover-' + n), page.url()).href);
-    await frame(page, renderer, 'discover-' + n);
-    assert.notEqual(await readLabel(page, 'discover-' + n), first);
+  for (const id of [firstLoom, firstShell, firstSaddle]) {
+    await page.goto(new URL('#' + codeOf(id), page.url()).href);
+    await frame(page, renderer, id);
+    assert.notEqual(await readLabel(page, id), first);
   }
 }
 
@@ -312,17 +324,17 @@ async function loseContext(page) {
     const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
     gl.getExtension('WEBGL_lose_context').loseContext();
   });
-  await frame(page, 'canvas', 'discover-4');
-  for (const id of ['research', 'books', 'discover-5']) {
+  await frame(page, 'canvas', firstSaddle);
+  for (const id of ['research', 'books', secondRound[0]]) {
     await page.locator('#next').click();
     await frame(page, 'canvas', id);
   }
-  await page.goto(new URL('#SHELL-230064', page.url()).href);
-  await frame(page, 'canvas', 'discover-999999');
+  await page.goto(new URL('#ENNEPER-250000', page.url()).href);
+  await frame(page, 'canvas', lastSaddle);
   await page.locator('#next').click();
   await frame(page, 'canvas', 'hopf');
   await page.locator('#prev').click();
-  await frame(page, 'canvas', 'discover-999999');
+  await frame(page, 'canvas', lastSaddle);
 }
 
 async function exhibition(page, name) {
@@ -485,17 +497,17 @@ async function autoTour(browser, name, viewport, errors) {
   await page.keyboard.up('a');
   await advance('hopf', 'arc-cell');
   assert.equal(await page.locator('#pause').getAttribute('aria-pressed'), String(!reduced));
-  await advance('arc-cell', 'discover-1');
+  await advance('arc-cell', firstKnot);
   await click('#save');
-  await advance('discover-1', 'klein');
+  await advance(firstKnot, 'klein');
   await click('#index');
-  await page.locator('#position').fill('SHELL-230064');
+  await page.locator('#position').fill('ENNEPER-250000');
   await click('#locate');
-  await manual('discover-999999');
+  await manual(lastSaddle);
   await toggle();
-  await advance('discover-999999', 'hopf');
-  await page.goto(new URL('#SHELL-230064', page.url()).href, { waitUntil: 'networkidle' });
-  await manual('discover-999999');
+  await advance(lastSaddle, 'hopf');
+  await page.goto(new URL('#ENNEPER-250000', page.url()).href, { waitUntil: 'networkidle' });
+  await manual(lastSaddle);
 
   // Dialog and popover toggle events arrive asynchronously, after the click.
   await page.evaluate(() => document.addEventListener('toggle', e => {
@@ -504,10 +516,10 @@ async function autoTour(browser, name, viewport, errors) {
   const toggled = state => page.waitForFunction(s => window.lastToggle === s, state);
   await toggle();
   for (const [opener, panel, from, to] of [
-    ['#info', 'label', 'discover-999999', 'hopf'],
+    ['#info', 'label', lastSaddle, 'hopf'],
     ['#more', 'options', 'hopf', 'arc-cell'],
-    ['#index', 'collection', 'arc-cell', 'discover-1'],
-    ['#near', 'strip', 'discover-1', 'klein'],
+    ['#index', 'collection', 'arc-cell', firstKnot],
+    ['#near', 'strip', firstKnot, 'klein'],
   ]) {
     await tick(6000);
     await click(opener);
@@ -533,14 +545,14 @@ async function autoTour(browser, name, viewport, errors) {
   await advance('klein', 'golden-breath');
   await click('#more');
   await click('#favorites');
-  await click('#list a[href="#TORUSKNOT-134401"]');
-  await manual('discover-1');
+  await click('#list a[href="#TORUSKNOT-000001"]');
+  await manual(firstKnot);
   await toggle();
   await click('#next');
   await manual('klein');
   await toggle();
   await page.keyboard.press('ArrowLeft');
-  await manual('discover-1');
+  await manual(firstKnot);
   await toggle();
   await click('#near');
   await click('#strip a[href="#SPHERICAL-000001"]');
