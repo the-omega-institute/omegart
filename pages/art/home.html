@@ -129,7 +129,7 @@ SOFTWARE.
     <div class="screen" aria-hidden="true"></div>
     <div id="scene"><canvas id="stage" tabindex="0" role="img" aria-describedby="gesture"></canvas></div>
     <header class="mast">
-      <a class="brand" href="#hopf">
+      <a class="brand" href="#001">
         <svg viewBox="-24 -24 48 48" aria-hidden="true">
           <ellipse id="loop" rx="22" ry="9"/>
           <use href="#loop" transform="rotate(20)"/><use href="#loop" transform="rotate(40)"/>
@@ -158,6 +158,14 @@ SOFTWARE.
         <div class="heading"><h1 id="title"></h1><button id="info" aria-haspopup="dialog"></button></div>
       </div>
     </div>
+    <button id="tour" aria-pressed="false" aria-keyshortcuts="A">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" pathLength="12" stroke-dasharray=".22 .78"/>
+        <path d="M12 6v6l4 2"/>
+        <rect x="8.5" y="8.5" width="7" height="7" rx=".8" fill="currentColor" stroke="none"/>
+      </svg>
+      <span class="zh">自动巡展</span><span class="en">Auto tour</span>
+    </button>
     <div class="controls">
       <button id="gravity" aria-pressed="true">
         <svg viewBox="0 0 48 48" aria-hidden="true">
@@ -195,7 +203,7 @@ SOFTWARE.
       <button id="back"></button>
       <form id="jump">
         <label for="position" id="jump-label"></label>
-        <input id="position" type="number" min="1" inputmode="numeric" required>
+        <input id="position" type="text" pattern="[0-9]{1,7}" inputmode="numeric" required>
         <button id="locate"></button>
       </form>
       <button id="forward"></button>

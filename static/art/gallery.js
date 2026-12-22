@@ -4,8 +4,10 @@ import { display, thumbnail, reset, magnify, motion, pause, paused, flip, isolat
 
 const $ = id => document.getElementById(id)
 const root = document.documentElement
+const tour = $('tour')
 const { at, position, size } = exhibition(works)
-const code = i => String(i).padStart(3, '0')
+const code = number => String(number).padStart(3, '0')
+const tourSeconds = 12
 const t = (zh, english) => en ? english : zh
 let en = 0, work, current, progress = 1, storage = true
 const saved = new Set()
@@ -36,7 +38,7 @@ function button(element, icon, label, text = '') {
 }
 
 function controls() {
-  button($('pause'), paused ? 'play' : 'pause', paused ? t('继续旋转', 'Play') : t('暂停旋转', 'Pause'))
+  button($('pause'), paused ? 'play' : 'pause', paused ? t('继续旋转', 'Resume rotation') : t('暂停旋转', 'Pause rotation'))
   $('pause').setAttribute('aria-pressed', paused)
   button($('save'), 'bookmark', saved.has(work.id) ? t('取消收藏', 'Unsave') : t('收藏', 'Save'))
   $('save').setAttribute('aria-pressed', saved.has(work.id))
@@ -51,8 +53,8 @@ function controls() {
 function preview(i, caption) {
   const w = at(i)
   const link = document.createElement('a')
-  link.href = '#' + w.id
-  const label = code(i) + '  ' + w.title[en]
+  link.href = '#' + code(w.number)
+  const label = code(w.number) + '  ' + w.title[en]
   link.title = label
   link.setAttribute('aria-label', label)
   if (i === current) link.setAttribute('aria-current', 'true')
@@ -76,7 +78,7 @@ function annotate() {
   document.title = work.title[en] + ' · Omegart'
   $('lang').textContent = t('EN', '中文')
   $('lang').title = t('English', '简体中文')
-  $('count').textContent = $('number').textContent = 'Nº ' + code(current)
+  $('count').textContent = $('number').textContent = 'Nº ' + code(work.number)
   $('label-title').textContent = $('title').textContent = work.title[en]
   $('subtitle').textContent = work.title[1 - en]
   $('subtitle').lang = en ? 'zh-CN' : 'en'
@@ -84,6 +86,7 @@ function annotate() {
   $('description').textContent = work.description[en]
   $('stage').setAttribute('aria-label', work.name[en])
   $('gesture').textContent = t('拖动旋转', 'Drag to rotate')
+  tour.title = t(`自动巡展，每 ${tourSeconds} 秒换一件 (A)`, `Auto tour, one work every ${tourSeconds} seconds (A)`)
   for (const [id, label] of [['more', t('更多操作', 'More controls')], ['near', t('相邻作品', 'Nearby works')]]) {
     $(id).title = label
     $(id).setAttribute('aria-label', label)
@@ -101,7 +104,6 @@ function annotate() {
   button($('back'), 'arrow-left', t('上一页', 'Previous page'))
   button($('forward'), 'arrow-right', t('下一页', 'Next page'))
   $('jump-label').textContent = t('作品编号', 'Work number')
-  $('position').max = size
   $('locate').textContent = t('前往', 'Go')
   controls()
   strip()
@@ -118,25 +120,58 @@ function appear() {
 
 function route() {
   if (work) appear()
-  const id = location.hash.slice(1)
-  current = position(id) || 1
+  const key = location.hash.slice(1)
+  current = position(key) || position('hopf')
   work = at(current)
-  if (id && id !== work.id) history.replaceState(null, '', '#' + work.id)
+  const canonical = code(work.number)
+  if (key !== canonical) history.replaceState(null, '', '#' + canonical)
   display(work)
   annotate()
+  scheduleTour()
 }
 
 function go(i) {
-  if (i !== current) location.hash = at(i).id
+  if (i !== current) location.hash = code(at(i).number)
 }
-function step(direction) {
+function step(direction, automatic = false) {
   const next = (current - 1 + direction + size) % size + 1
   if (direction > 0 && (next > progress || next === 1)) {
     progress = next
     persist()
   }
-  go(next)
+  if (automatic) {
+    history.replaceState(null, '', '#' + code(at(next).number))
+    route()
+  } else go(next)
 }
+
+let tourTimer
+function canTour() {
+  return tour.ariaPressed === 'true' && !document.hidden && !document.querySelector('dialog[open], :popover-open')
+}
+
+function scheduleTour() {
+  clearTimeout(tourTimer)
+  if (canTour()) {
+    tourTimer = setTimeout(() => {
+      if (canTour()) step(1, true)
+    }, tourSeconds * 1000)
+  }
+}
+
+function stopTour() {
+  tour.ariaPressed = 'false'
+  clearTimeout(tourTimer)
+}
+tour.onclick = () => {
+  tour.ariaPressed = String(tour.ariaPressed !== 'true')
+  scheduleTour()
+}
+document.addEventListener('visibilitychange', scheduleTour)
+document.addEventListener('toggle', scheduleTour, true)
+$('scene').addEventListener('pointerdown', e => {
+  if (e.isPrimary && e.button === 0) stopTour()
+})
 
 const pageSize = 24
 let first, bookmarks
@@ -157,14 +192,17 @@ function showList(start) {
   $('back').disabled = first === 1
   $('forward').disabled = first + pageSize > length
   $('jump').hidden = !!bookmarks
-  $('position').value = first
+  if (!bookmarks) {
+    $('position').setCustomValidity('')
+    $('position').value = code(at(first).number)
+  }
   $('collection').showModal()
 }
 $('index').onclick = () => {
   bookmarks = null
   $('index-title').textContent = t('作品索引', 'Collection')
   showList(1 + pageSize * Math.floor((current - 1) / pageSize))
-  $('position').value = progress
+  $('position').value = code(at(progress).number)
   $('list').querySelector('[aria-current]').scrollIntoView({block: 'nearest'})
 }
 $('favorites').onclick = () => {
@@ -174,10 +212,19 @@ $('favorites').onclick = () => {
 }
 $('back').onclick = () => showList(first - pageSize)
 $('forward').onclick = () => showList(first + pageSize)
+$('position').oninput = e => e.target.setCustomValidity('')
 $('jump').onsubmit = e => {
   e.preventDefault()
+  const field = $('position')
+  const slot = position(field.value)
+  if (!slot) {
+    field.setCustomValidity(t('这个编号尚未分配', 'No work has this number yet'))
+    field.reportValidity()
+    return
+  }
+  stopTour()
   $('collection').close()
-  go($('position').valueAsNumber)
+  go(slot)
 }
 $('info').onclick = () => $('label').showModal()
 for (const modal of document.querySelectorAll('dialog')) {
@@ -251,10 +298,12 @@ window.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') step(1)
   if (e.repeat) return
   if (e.key === 'Escape' && !$('return').hidden) quiet(false)
+  if (e.key.toLowerCase() === 'a') tour.click()
   if (e.key.toLowerCase() === 'h') quiet($('return').hidden)
   if (e.key.toLowerCase() === 'g') $('gravity').click()
   if (e.key.toLowerCase() === 't') $('threads').click()
   if (e.key === '0') $('reset').click()
 })
+window.addEventListener('hashchange', stopTour)
 window.addEventListener('hashchange', route)
 route()

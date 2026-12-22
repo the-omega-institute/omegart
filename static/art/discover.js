@@ -153,25 +153,49 @@ export function address(n) {
   return { familyIndex: (n - 1) % 4, rank: (134400 + index * 154337) % 250000, index }
 }
 
+// Named works use 1–999999, independently of their order.
+const parameterBase = 1000000
+
 export function discovery(n) {
   const { familyIndex, rank } = address(n)
   const family = families[familyIndex]
   const work = family(rank % 10, Math.floor(rank / 10) % 25, Math.floor(rank / 250) % 25, Math.floor(rank / 6250))
-  return { id: `discover-${n}`, familyIndex, ...work }
+  return { id: `discover-${n}`, number: parameterBase + n, familyIndex, ...work }
 }
 
-// Insert one variation after every pair of catalogue entries. The same wall
-// number drives the label, the thumbnail strip, the index and both arrows.
+// Only the opening sequence is materialized. The rest is indexed arithmetically.
 export function exhibition(works) {
-  const intro = works.flatMap((w, i) => i % 2 ? [w, discovery((i + 1) / 2)] : [w])
-  const ids = new Map(intro.map((w, i) => [w.id, i + 1]))
-  const size = works.length + 999999
-  function position(id) {
-    if (ids.has(id)) return ids.get(id)
-    return /^discover-[1-9]\d{0,5}$/.test(id) ? works.length + Number(id.slice(9)) : 0
+  const intro = []
+  const slots = new Map()
+  function append(work) {
+    intro.push(work)
+    slots.set(work.id, intro.length)
+    slots.set(work.number, intro.length)
   }
+  for (const [i, work] of works.entries()) {
+    const { id, number } = work
+    if (typeof id !== 'string' || !/^[a-z][a-z0-9-]*$/.test(id) || id.startsWith('discover-') ||
+        !Number.isInteger(number) || number < 1 || number >= parameterBase || slots.has(id) || slots.has(number)) {
+      throw new RangeError(`Invalid or duplicate catalogue entry: ${id} (${number})`)
+    }
+    append(work)
+    if (i % 2) append(discovery((i + 1) / 2))
+  }
+
+  // Local bookmarks and old links use the slug. New links use the wall number.
+  function position(key) {
+    if (typeof key !== 'string') return 0
+    let number
+    if (/^discover-[1-9]\d{0,5}$/.test(key)) number = parameterBase + Number(key.slice(9))
+    else if (/^\d{1,7}$/.test(key)) number = Number(key)
+    else return slots.get(key) || 0
+    if (slots.has(number)) return slots.get(number)
+    const n = number - parameterBase
+    return n >= 1 && n <= 999999 ? works.length + n : 0
+  }
+
   function at(i) {
     return intro[i - 1] || discovery(i - works.length)
   }
-  return { size, at, position }
+  return { size: works.length + 999999, at, position }
 }

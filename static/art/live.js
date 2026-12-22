@@ -17,6 +17,78 @@ export function live(T, group, trace, id) {
   }
 
   switch (id) {
+    case 'pascal-sail': {
+      // Bend the triangular grid in depth, keeping the windward tips joined.
+      function knot(n, k) {
+        const x = (2 * k - n) / 16, v = n / 16
+        return V(x, 1 - 2 * v, 0.94 * (v * v - x * x) + 0.28 * sin(tau * v - 0.8 * x))
+      }
+      // Pascal's addition reduced modulo two. A fan of threads spans each odd cell.
+      let row = [1]
+      for (let n = 0; n < 16; n++) {
+        row.forEach((odd, k) => {
+          if (!odd) return
+          const tip = knot(n, k), left = knot(n + 1, k), right = knot(n + 1, k + 1)
+          const dye = n < 8 ? 0x61fbe2 : k < 8 ? 0x16c9ab : 0x42aaff
+          for (let j = 0; j <= 20; j++) {
+            const end = left.clone().lerp(right, j / 20)
+            const bow = 0.054 * sin(PI * j / 20)
+            trace(8, t => {
+              const p = tip.clone().lerp(end, t)
+              p.z += bow * sin(PI * t)
+              return p
+            }, j % 20 ? dye : 0xc3fff4, t => 0.1 + 0.92 * sin(PI * t + 0.08 * j + n) ** 4)
+          }
+          segment(left, right, pearl, 0.75)
+        })
+        row = [1, ...row.map((bit, k) => bit ^ (row[k + 1] ?? 0))]
+      }
+      break
+    }
+    case 'fibonacci-bloom': {
+      // Lay down the outer whorl first so Canvas keeps the heart in front.
+      const counts = [3, 5]
+      counts.push(counts[0] + counts[1])
+      for (let layer = 2; layer >= 0; layer--) {
+        const count = counts[layer]
+        const dye = [0xffbc34, 0xff6024, 0xf62d67][layer]
+        for (let j = 0; j < count; j++) {
+          const angle = tau * j / count + layer * tau / phi
+          for (let i = -20; i <= 20; i++) {
+            const w = i / 20
+            const rim = Math.abs(i) === 20
+            trace(48, t => {
+              const arch = sin(PI * t)
+              const r = 0.07 + 0.08 * layer + (0.32 + 0.235 * layer) * t
+              const a = angle + 0.55 * (t - 1) + 0.85 * PI / count * w * arch ** 0.75
+              const cup = 0.1 - 0.16 * layer + (0.37 - 0.11 * layer) * t + (0.13 * w * w - 0.145) * arch
+              return V(r * cos(a), r * sin(a), cup)
+            }, rim ? 0xffc499 : i ? dye : pearl,
+            t => 0.09 + 1.18 * sin(PI * t + 0.8 * w + 0.35 * j) ** 4, { guide: rim || !i })
+          }
+          trace.mask(41, 4)
+        }
+      }
+      break
+    }
+    case 'chebyshev-weave': {
+      // T_n(cos u) = cos(nu). Traverse [0, π] once. The planar normal comes
+      // from (T'₃, T'₄) in x = cos u, so it is defined even at the two ends.
+      for (let i = -48; i <= 48; i++) {
+        const w = i / 48
+        const edge = i % 24 === 0
+        const dye = w < -0.65 ? 0xffaa48 : w < 0 ? 0x8963ff : 0x748dff
+        trace(240, t => {
+          const u = t * PI, x = cos(u)
+          const dx = 1.12 * (12 * x * x - 3), dy = 0.9 * (32 * x ** 3 - 16 * x)
+          const offset = 0.154 * w * (0.4 + 0.6 * sin(u)) / Math.hypot(dx, dy)
+          return V(1.12 * cos(3 * u) - offset * dy, 0.9 * cos(4 * u) + offset * dx,
+            0.68 * cos(5 * u) + 0.11 * w * sin(6 * u + 0.4))
+        }, edge ? pearl : dye, t => 0.1 + 1.14 * cos(PI * t * 5 + 1.45 * w) ** 4, { guide: edge })
+      }
+      trace.mask(97, 4)
+      break
+    }
     case 'direction': {
       const axis = V(cos(PI / 6), 0, sin(PI / 6))
       const normal = V(-axis.z, 0, axis.x)
