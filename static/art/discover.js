@@ -27,6 +27,7 @@ function knot(k, a, b, c) {
           return new T.Vector3(r * cos(u), lift * sin(v), r * sin(u))
         }, dye, t => 0.12 + 1.47 * cos(q * tau * t + s * 1.8) ** 4)
       }
+      trace.weave(73, 0xfa3426, .68, { accent: 0xffaa22, every: 3 })
     },
   }
 }
@@ -100,6 +101,7 @@ function shell(k, a, b, c) {
         trace(144, t => point(turn, tau * t), i % 12 ? 0x9382ef : 0xffefbf,
           t => 0.24 + 0.86 * cos(PI * ribs * t) ** 4)
       }
+      trace.weave(96, 0xe1b0a9, .28, { accent: 0x573283 })
     },
   }
 }
@@ -133,6 +135,7 @@ function saddle(k, a, b, c) {
         trace(36 * folds, t => point(s, tau * t), i % 15 ? 0x83cbff : 0xfff8df,
           t => 0.11 + 1.35 * cos(PI * folds * t + s * 1.8) ** 4)
       }
+      trace.weave(91, 0x6396c9, .38, { every: 2 })
       for (let i = 0; i < 144; i++) {
         trace(56, t => point(t, tau * i / 144), 0xff8969, t => 0.08 + 0.76 * t ** 4)
       }
@@ -154,7 +157,7 @@ export function discovery(n) {
   const { familyIndex, rank } = address(n)
   const family = families[familyIndex]
   const work = family(rank % 10, Math.floor(rank / 10) % 25, Math.floor(rank / 250) % 25, Math.floor(rank / 6250))
-  return { id: `discover-${n}`, ...work }
+  return { id: `discover-${n}`, familyIndex, ...work }
 }
 
 // Insert one variation after every pair of catalogue entries. The same wall

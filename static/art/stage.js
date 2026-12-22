@@ -8,13 +8,46 @@ const scene = new T.Scene()
 const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 12)
 camera.position.z = 6
 camera.updateMatrixWorld()
-const key = new T.DirectionalLight(0xfff3de, 3)
-key.position.set(2, 3, 5)
-scene.add(key, new T.HemisphereLight(0xd7eaff, 0x6f527f, 1.7))
+const key = new T.DirectionalLight(0xffeedb, 3.45)
+key.position.set(-3, 4, 3)
+scene.add(key, new T.HemisphereLight(0xc4deff, 0x735275, 1.55))
 let model, renderer, ctx, pointer, animation, previous
 let pitch, yaw, zoom, aspect
 export const motion = matchMedia('(prefers-reduced-motion: reduce)')
 export let paused = motion.matches
+
+// Each opening view keeps the feature that identifies the work in front of the
+// label. The four generated families use the same choice for every member so
+// a discovered sequence stays visually comparable while its geometry changes.
+const catalogueViews = {
+  hopf: { pitch: 1.36, yaw: -0.78, roll: -0.12, zoom: 0.95 },
+  'arc-cell': { pitch: -0.62, yaw: 0.79, roll: 0, zoom: 0.92 },
+  klein: { pitch: 0.71, yaw: 0.45, roll: -0.21, zoom: 0.96 },
+  'golden-breath': { pitch: 0.46, yaw: 0.66, roll: 0.19, zoom: 0.92 },
+  direction: { pitch: 0.67, yaw: 0.28, roll: 0.21, zoom: 0.94 },
+  research: { pitch: 0.55, yaw: 0, roll: 0, zoom: 0.9 },
+  books: { pitch: 0.52, yaw: 0.62, roll: 0, zoom: 0.9 },
+  studio: { pitch: 0.4, yaw: -0.8, roll: 0, zoom: 0.94 },
+  verification: { pitch: 1.24, yaw: 0.36, roll: -0.2, zoom: 0.94 },
+  outreach: { pitch: 0.92, yaw: 0.28, roll: -0.2, zoom: 0.94 },
+  publication: { pitch: 0.35, yaw: -0.15, roll: -0.06, zoom: 0.9 },
+  review: { pitch: 0.96, yaw: 0.37, roll: 0.24, zoom: 0.94 },
+  'form-mobius': { pitch: 0.81, yaw: -0.62, roll: -0.15, zoom: 0.95 },
+  'form-plane': { pitch: 0.81, yaw: -0.15, roll: -0.17, zoom: 0.9 },
+  'form-klein': { pitch: 0.93, yaw: -0.63, roll: 0.17, zoom: 0.92 },
+  'form-hopf': { pitch: 0.92, yaw: 0.26, roll: -0.23, zoom: 0.92 },
+}
+
+const familyViews = [
+  { pitch: 0.72, yaw: -0.58, roll: -0.12, zoom: 0.95 },
+  { pitch: 0.44, yaw: -0.7, roll: 0.12, zoom: 0.92 },
+  { pitch: 0.86, yaw: 0.35, roll: -0.16, zoom: 0.94 },
+  { pitch: 0.82, yaw: -0.28, roll: 0.12, zoom: 0.92 },
+]
+
+function viewFor(work) {
+  return catalogueViews[work.id] ?? familyViews[work.familyIndex]
+}
 
 function paint2d(canvas, ctx, model) {
   const half = canvas.height / 2
@@ -51,8 +84,6 @@ function paint2d(canvas, ctx, model) {
   }
 }
 
-const opening = { pitch: 0.51, yaw: -0.55, roll: -0.14, zoom: 0.96 }
-const viewFor = id => id === 'hopf' ? { pitch: 1.38, yaw: -0.12, roll: -0.35, zoom: 0.98 } : opening
 function release(group) {
   for (const part of group.children) {
     part.geometry.dispose()
@@ -71,8 +102,8 @@ export function thumbnail(work) {
   if (previews.has(work.id)) {
     context.drawImage(previews.get(work.id), 0, 0)
   } else {
-    const group = sculpture(T, work)
-    const view = viewFor(work.id)
+    const group = sculpture(T, work, true)
+    const view = viewFor(work)
     group.rotation.set(view.pitch, view.yaw, view.roll)
     group.scale.setScalar(view.zoom)
     paint2d(tile, context, group)
@@ -156,13 +187,13 @@ export function reset() {
 }
 
 export function display(work) {
-  const next = sculpture(T, work)
+  const next = sculpture(T, work, !renderer)
   if (model) {
     scene.remove(model)
     release(model)
   }
   model = next
-  model.userData.view = viewFor(work.id)
+  model.userData.view = viewFor(work)
   scene.add(model)
   root.dataset.work = work.id
   reset()

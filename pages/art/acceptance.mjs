@@ -84,15 +84,19 @@ async function tour(page, name, renderer) {
   await page.reload({ waitUntil: 'networkidle' });
   await frame(page, renderer, 'form-hopf');
   await readLabel(page, 'form-hopf');
-  if (name !== 'desktop') return;
+
   const language = page.locator('html');
   const original = await language.getAttribute('lang');
+  const title = await page.locator('#title').innerText();
   assert.match(original, /^zh/i);
   await click('#lang');
   assert.equal(await language.getAttribute('lang'), 'en');
   assert.equal(await page.title(), 'Nested Tides · Omegart');
+  assert.notEqual(await page.locator('#title').innerText(), title);
   await click('#lang');
   assert.equal(await language.getAttribute('lang'), original);
+  assert.equal(await page.locator('#title').innerText(), title);
+  if (name !== 'desktop') return ids;
   await page.keyboard.press('ArrowLeft');
   await frame(page, renderer, 'form-klein');
   await page.keyboard.press('ArrowRight');
@@ -104,6 +108,72 @@ async function tour(page, name, renderer) {
     await readLabel(page, id);
   }
   console.log('Verified', ids.length, 'interleaved works and labels');
+  return ids;
+}
+
+// Run inside the page. Reset schedules a real, paused render. Read only the
+// artwork, before Chromium discards the WebGL buffer at the end of the frame.
+async function sampleLighting(canvas) {
+  const { Scene } = await import('./three/three.module.min.js');
+  const { width, height } = canvas;
+  const ctx = new OffscreenCanvas(width, height).getContext('2d', { willReadFrequently: true });
+  ctx.fillStyle = getComputedStyle(document.documentElement).backgroundColor;
+  const levels = new Map();
+  const before = Scene.prototype.onBeforeRender;
+  let dark, count;
+  Scene.prototype.onBeforeRender = function (...args) {
+    before.apply(this, args);
+    count = 0;
+    this.traverse(light => {
+      if (!light.isLight) return;
+      if (!levels.has(light)) levels.set(light, light.intensity);
+      light.intensity = dark ? 0 : levels.get(light);
+      count++;
+    });
+  };
+  async function capture(off) {
+    dark = off;
+    count = 0;
+    document.querySelector('#reset').click();
+    await new Promise(requestAnimationFrame);
+    if (count !== 2 || levels.size !== 2 || ![...levels.values()].every(v => v > 0))
+      throw Error('Expected a render with two active gallery lights');
+    ctx.fillRect(0, 0, width, height);
+    ctx.drawImage(canvas, 0, 0);
+    return ctx.getImageData(0, 0, width, height).data;
+  }
+  try {
+    const lit = await capture(false);
+    const off = await capture(true);
+    const restored = await capture(false);
+    let changed = 0, drift = 0;
+    for (let i = 0; i < lit.length; i += 4) {
+      // Use the same contrast floor as the nonblank frame check.
+      if (Math.abs(lit[i] - off[i]) > 16 || Math.abs(lit[i + 1] - off[i + 1]) > 16 ||
+          Math.abs(lit[i + 2] - off[i + 2]) > 16) changed++;
+      if (lit[i] !== restored[i] || lit[i + 1] !== restored[i + 1] || lit[i + 2] !== restored[i + 2]) drift++;
+    }
+    return { changed, drift };
+  } finally {
+    for (const [light, intensity] of levels) light.intensity = intensity;
+    Scene.prototype.onBeforeRender = before;
+  }
+}
+
+async function lighting(page, ids) {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await checkIdle(page, false);
+  const failures = [];
+  const permanent = ids.filter(id => !id.startsWith('discover-'));
+  assert.equal(permanent.length, 16);
+  for (const id of [...permanent, 'discover-1', 'discover-2', 'discover-3', 'discover-4']) {
+    await page.goto(new URL('#' + id, page.url()).href);
+    await frame(page, 'webgl', id);
+    const { changed, drift } = await page.locator('#stage').evaluate(sampleLighting);
+    console.log('Lighting', id, `changed=${changed}px restoreDiff=${drift}px`);
+    if (!changed || drift) failures.push(id);
+  }
+  return failures;
 }
 
 async function discoveries(page, renderer, name) {
@@ -130,10 +200,17 @@ async function discoveries(page, renderer, name) {
   await click('#discover');
   await page.waitForFunction(() => document.documentElement.dataset.work !== 'discover-1');
   const random = new URL(page.url()).hash;
-  await page.reload({waitUntil: 'networkidle'});
+  await page.reload({ waitUntil: 'networkidle' });
   await frame(page, renderer, random.slice(1));
+  if (name === 'phone') {
+    // Storage is blocked. The bookmark survived navigation but must not survive reload.
+    await click('#favorites');
+    await page.locator('#collection[open] #list').waitFor();
+    assert.equal(await page.locator('#list a').count(), 0);
+    await page.keyboard.press('Escape');
+  }
   for (const n of [2, 3, 4]) {
-    await page.goto(new URL('#discover-' + n, url).href);
+    await page.goto(new URL('#discover-' + n, page.url()).href);
     await frame(page, renderer, 'discover-' + n);
     assert.notEqual(await readLabel(page, 'discover-' + n), first);
   }
@@ -149,7 +226,7 @@ async function loseContext(page) {
     await page.locator('#next').click();
     await frame(page, 'canvas', id);
   }
-  await page.goto(new URL('#discover-999999', url).href);
+  await page.goto(new URL('#discover-999999', page.url()).href);
   await frame(page, 'canvas', 'discover-999999');
   await page.locator('#next').click();
   await frame(page, 'canvas', 'hopf');
@@ -157,16 +234,25 @@ async function loseContext(page) {
   await frame(page, 'canvas', 'discover-999999');
 }
 
-async function orbit(page) {
+async function orbit(page, touch) {
   const stage = page.locator('#stage');
   const snapshot = () => stage.screenshot();
   await page.locator('#reset').click();
   const start = await snapshot();
   const { x, y, width, height } = await stage.boundingBox();
-  await page.mouse.move(x + width / 2, y + height / 2);
-  await page.mouse.down();
-  await page.mouse.move(x + width * 0.7, y + height * 0.6, { steps: 5 });
-  await page.mouse.up();
+  if (touch) {
+    const session = await page.context().newCDPSession(page);
+    const drag = (type, touchPoints) => session.send('Input.dispatchTouchEvent', { type, touchPoints });
+    await drag('touchStart', [{ x: x + width / 2, y: y + height / 2 }]);
+    await drag('touchMove', [{ x: x + width * 0.7, y: y + height * 0.6 }]);
+    await drag('touchEnd', []);
+    await session.detach();
+  } else {
+    await page.mouse.move(x + width / 2, y + height / 2);
+    await page.mouse.down();
+    await page.mouse.move(x + width * 0.7, y + height * 0.6, { steps: 5 });
+    await page.mouse.up();
+  }
   const rotated = await snapshot();
   assert(!start.equals(rotated), 'Drag did not rotate the paused sculpture');
   await page.locator('#in').click();
@@ -175,13 +261,14 @@ async function orbit(page) {
   assert(start.equals(await snapshot()), 'Reset did not restore the opening view');
 }
 
-async function checkIdle(page) {
+async function checkIdle(page, resume = true) {
   await page.locator('#pause[aria-pressed=true]').waitFor();
   // Let the final requested paint finish, then measure a fixed idle window.
   await page.waitForTimeout(200);
   const stopped = await page.evaluate(() => window.artProbe.times.length);
   await page.waitForTimeout(500);
   assert.equal(await page.evaluate(() => window.artProbe.times.length), stopped, 'Animation continued during pause');
+  if (!resume) return;
   await page.locator('#pause').click();
   await page.waitForFunction(n => window.artProbe.times.length > n + 1, stopped);
 }
@@ -201,7 +288,7 @@ async function visit(page, name, renderer) {
     });
   }
   await page.goto(reduced ? new URL('#discover-1bad', url).href : url, { waitUntil: 'networkidle' });
-  await frame(page, renderer, 'hopf', false);
+  await frame(page, renderer, 'hopf', reduced);
   const ready = await page.evaluate(() => window.artProbe.ready);
   assert(ready < 5000, `First nonblank Hopf frame took ${ready} ms`);
   const device = await page.locator('#stage').evaluate((canvas, mode) => {
@@ -225,11 +312,13 @@ async function visit(page, name, renderer) {
   console.log(name, device, `ready=${ready.toFixed(1)}ms median=${((ms[14] + ms[15]) / 2).toFixed(1)}ms p95=${ms[28].toFixed(1)}ms`);
 
   await page.locator('#pause').click();
-  await orbit(page);
+  await orbit(page, name !== 'desktop');
   await checkIdle(page);
-  await tour(page, name, renderer);
+  const ids = await tour(page, name, renderer);
   await discoveries(page, renderer, name);
+  const failures = renderer === 'webgl' ? await lighting(page, ids) : [];
   if (name === 'desktop') await loseContext(page);
+  assert.equal(failures.length, 0, `Lighting or restoration failed for ${failures.join(', ')}`);
 }
 
 for (const [name, width, height, mode] of [

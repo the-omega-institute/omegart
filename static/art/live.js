@@ -7,11 +7,12 @@ export function live(T, group, trace, id) {
   const V = (x, y, z) => new T.Vector3(x, y, z)
   const segment = (a, b, color, gain = 1) => trace(1, t => a.clone().lerp(b, t), color, () => gain)
   // Alternate polished edges and finer striations across a single chart.
-  function silk(count, sample, color, steps = 144) {
+  function silk(count, sample, color, steps = 144, strand = i => i) {
     for (let i = 0; i <= count; i++) {
-      const v = i / count
-      trace(steps, t => sample(tau * t, v), i % 32 ? color : pearl,
-        t => i % 16 ? 0.075 + 0.74 * cos(t * tau + 3 * v) ** 6 : 1)
+      const v = i / count, thread = strand(i, count)
+      const phase = 3 * (thread / count)
+      trace(steps, t => sample(tau * t, v), thread % 32 ? color : pearl,
+        t => thread % 16 ? 0.075 + 0.74 * cos(t * tau + phase) ** 6 : 1)
     }
   }
 
@@ -27,6 +28,7 @@ export function live(T, group, trace, id) {
         silk(30, (u, v) => axis.clone().multiplyScalar(d * (1.1 - 0.2 * v))
           .addScaledVector(normal, 0.09 * sin(u) * sin(PI * v))
           .add(V(0, 0.09 * cos(u) * sin(PI * v), 0)), d < 0 ? ice : coral, 48)
+        trace.weave(31, d < 0 ? ice : coral, .82)
       }
       break
     }
@@ -39,10 +41,14 @@ export function live(T, group, trace, id) {
         for (let j = 0; j < 28; j++) {
           const triangle = face.map(p => p.clone().lerp(centre, j / 28))
           triangle.forEach((p, k) => segment(p, triangle[(k + 1) % 3],
-            j === 0 ? pearl : i % 2 ? ice : 0x7473ff, 0.05 + 0.95 * cos(j / 7 + k) ** 6))
+            j === 0 ? pearl : i % 2 ? ice : 0x7473ff, j === 0 ? 1 : 0.05 + 0.55 * cos(j / 7 + k) ** 6))
         }
       }
-      shell.dispose()
+      // Let the near facets hide the rear engraving without covering their own lines.
+      group.add(new T.Mesh(shell, new T.MeshStandardMaterial({
+        color: 0x4166b2, metalness: 0.54, roughness: 0.27,
+        polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+      })))
       break
     }
     case 'books': {
@@ -58,24 +64,52 @@ export function live(T, group, trace, id) {
           segment(page(x, 0), page(x, 1), ink, i % 8 ? 0.13 : 1)
         }
         for (let j = 0; j <= 16; j++) trace(80, t => page(2 * t - 1, j / 16), j === 16 ? pearl : ink)
+        trace.weave(17, ink, .35, { join: 'open', accent: pearl })
       }
       break
     }
     case 'studio': {
       const corner = m => V(...[1, 2, 4].map(b => m & b ? 1 : -1))
-      const gray = i => i ^ (i >> 1)
+      const loop = Array.from({ length: 8 }, (_, i) => corner(i ^ (i >> 1)))
+      const directions = loop.map((p, i) => loop[(i + 1) % 8].clone().sub(p).normalize())
+      const positions = [], normals = [], colors = [], indices = []
+      const sides = 48
+      const x = V(0, 1, 0), y = V(0, 0, 1) // first edge runs along +x
       for (let i = 0; i < 8; i++) {
         for (const b of [1, 2, 4]) {
           if (!(i & b)) segment(corner(i), corner(i ^ b), ice)
         }
-        const a = corner(gray(i)), b = corner(gray((i + 1) % 8))
-        const x = a.clone().cross(b).normalize(), y = a.clone().add(b).normalize()
-        for (let j = 0; j < 48; j++) {
-          const u = j * tau / 48
-          const shift = x.clone().multiplyScalar(0.065 * cos(u)).addScaledVector(y, 0.065 * sin(u))
-          segment(a.clone().add(shift), b.clone().add(shift), i % 2 ? coral : gold, 0.25 + 0.75 * sin(u) ** 4)
+        const d = directions[i], prev = directions.at(i - 1), next = directions[(i + 1) % 8]
+        const ink = i % 2 ? coral : gold
+        const color = new T.Color(ink)
+        for (let j = 0; j < sides; j++) {
+          const u = j * tau / sides
+          const normal = x.clone().multiplyScalar(cos(u)).addScaledVector(y, sin(u))
+          // Cut both tubes on the same angle bisector. Each cut is centred on a cube vertex.
+          const offset = normal.clone().multiplyScalar(0.065)
+          const a = loop[i].clone().add(offset).addScaledVector(d, -offset.dot(prev))
+          const b = loop[(i + 1) % 8].clone().add(offset).addScaledVector(d, -offset.dot(next))
+          positions.push(...a.toArray(), ...b.toArray())
+          normals.push(...normal.toArray(), ...normal.toArray())
+          colors.push(...color.toArray(), ...color.toArray())
+          const p = 2 * (i * sides + j), q = 2 * (i * sides + (j + 1) % sides)
+          indices.push(p, q, p + 1, p + 1, q, q + 1)
+          if (j % 2 === 0) segment(a, b, ink, 0.2 + 0.8 * sin(u) ** 4)
         }
+        // Reflect the cross section across the cut to continue each filament.
+        const bisector = d.clone().add(next).normalize()
+        x.reflect(bisector)
+        y.reflect(bisector)
       }
+      const tube = new T.BufferGeometry()
+      tube.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
+      tube.setAttribute('normal', new T.Float32BufferAttribute(normals, 3))
+      tube.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+      tube.setIndex(indices)
+      group.add(new T.Mesh(tube, new T.MeshStandardMaterial({
+        vertexColors: true, metalness: 0.68, roughness: 0.24,
+        polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+      })))
       break
     }
     case 'verification':
@@ -88,10 +122,13 @@ export function live(T, group, trace, id) {
           return V(cos(eta) * cos(a), sin(eta) * cos(u), cos(eta) * sin(a))
             .divideScalar(1 - (nested ? 0.97 : 1) * sin(eta) * sin(u))
         }, (nested ? [coral, gold, ice] : [0x7379ff, ice, 0x58f1b0])[j])
+        if (!nested) trace.weave(93, [0x6269ff, 0x61dafc, 0x23db9a][j], .95, { every: 4 })
       }
       break
     }
     case 'outreach': {
+      // Both rims and the lens lie on one sphere. Leave their crossings open
+      // so that coincident sheets cannot compete for the same depth.
       const tilt = 34 * PI / 180, angle = 58 * PI / 180
       for (const sign of [-1, 1]) {
         silk(32, (u, v) => {
@@ -135,10 +172,12 @@ export function live(T, group, trace, id) {
       break
     }
     case 'form-mobius':
+      // Three half-turns carry strand i into count - i after one revolution.
       silk(168, (u, v) => {
         const w = 0.46 * (2 * v - 1), r = 1 + w * cos(1.5 * u)
         return V(r * cos(u), w * sin(1.5 * u), r * sin(u))
-      }, 0xff8137, 240)
+      }, 0xff8137, 240, (i, count) => Math.min(i, count - i))
+      trace.weave(169, 0xee731e, .32, { join: 'reverse', every: 4 })
       break
     case 'form-plane':
       silk(156, (u, v) => {
@@ -147,6 +186,7 @@ export function live(T, group, trace, id) {
         return V(sqrt(2) * c * cos(2 * u) + cos(u) * h, 3 * c, sqrt(2) * c * sin(2 * u) - sin(u) * h)
           .divideScalar(d)
       }, 0xff7aba, 192)
+      trace.weave(157, 0xf97596, .12, { accent: 0xffdcb8, every: 2 })
       break
     case 'form-klein':
       for (const side of [-1, 1]) {
