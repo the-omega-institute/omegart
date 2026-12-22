@@ -62,61 +62,23 @@ async function readLabel(page, id) {
   return structure;
 }
 
-async function discover(page, renderer, number) {
-  const id = 'discover-' + number;
-  await page.locator('#discover').click();
-  await frame(page, renderer, id);
-  return readLabel(page, id);
-}
-
-async function discoveries(page, renderer, name) {
-  const first = await discover(page, renderer, 1);
-  await page.locator('#save').click();
-  const saved = page.locator('#save[aria-pressed=true]');
-  await saved.waitFor();
-  if (name === 'phone') {
-    // With storage blocked, a bookmark should last until this page is reloaded.
-    await discover(page, renderer, 2);
-    await page.locator('#index').click();
-    await page.locator('#saved a[href="#discover-1"]').waitFor();
-    await page.keyboard.press('Escape');
-    await page.reload({ waitUntil: 'networkidle' });
-    await frame(page, renderer, 'discover-2');
-    await page.locator('#index').click();
-    assert.equal(await page.locator('#saved a').count(), 0);
-    await page.keyboard.press('Escape');
-    return;
-  }
-  await page.reload({ waitUntil: 'networkidle' });
-  await frame(page, renderer, 'discover-1');
-  await saved.waitFor();
-  assert.equal(await readLabel(page, 'discover-1'), first);
-  const second = await discover(page, renderer, 2);
-  const third = await discover(page, renderer, 3);
-  assert.equal(new Set([first, second, third]).size, 3, 'Repeated discovery structure');
-  await page.locator('#index').click();
-  await page.locator('#saved a[href="#discover-1"]').click();
-  await frame(page, renderer, 'discover-1');
-  assert.equal(await readLabel(page, 'discover-1'), first);
-  await page.reload({ waitUntil: 'networkidle' });
-  await frame(page, renderer, 'discover-1');
-  await discover(page, renderer, 4);
-}
-
 async function tour(page, name, renderer) {
   const click = selector => page.locator(selector).click();
+  const ids = ['hopf', 'arc-cell', 'discover-1', 'klein', 'golden-breath', 'discover-2',
+    'direction', 'research', 'discover-3', 'books', 'studio', 'discover-4',
+    'verification', 'outreach', 'discover-5', 'publication', 'review', 'discover-6',
+    'form-mobius', 'form-plane', 'discover-7', 'form-klein', 'form-hopf', 'discover-8'];
+  assert.equal(await page.title(), '相生 · Omegart');
   await click('#index');
-  const links = page.locator('dialog#collection[open] #permanent a[href^="#"]');
-  await links.first().waitFor();
-  const ids = await links.evaluateAll(items => items.map(a => a.hash.slice(1)));
-  assert.equal(ids.length, 16);
-  assert.equal(new Set(ids).size, 16);
-  assert.equal(ids[0], 'hopf');
-  assert.equal(ids.at(-1), 'form-hopf');
-  await links.last().click();
+  const links = page.locator('#collection[open] #list a');
+  assert.deepEqual(await links.evaluateAll(items => items.map(a => a.hash.slice(1))), ids);
+  await click('#forward');
+  assert.equal(await links.first().getAttribute('href'), '#discover-9');
+  await click('#back');
+  await click('#list a[href="#form-hopf"]');
   await frame(page, renderer, 'form-hopf');
   await click('#prev');
-  await frame(page, renderer, ids.at(-2));
+  await frame(page, renderer, 'form-klein');
   await click('#next');
   await frame(page, renderer, 'form-hopf');
   await page.reload({ waitUntil: 'networkidle' });
@@ -128,24 +90,24 @@ async function tour(page, name, renderer) {
   const title = await page.locator('#title').innerText();
   assert.match(original, /^zh/i);
   await click('#lang');
-  await page.locator('html[lang|=en]').waitFor();
+  assert.equal(await language.getAttribute('lang'), 'en');
+  assert.equal(await page.title(), 'Nested Tides · Omegart');
   assert.notEqual(await page.locator('#title').innerText(), title);
   await click('#lang');
-  await page.locator(`html[lang="${original}"]`).waitFor();
+  assert.equal(await language.getAttribute('lang'), original);
   assert.equal(await page.locator('#title').innerText(), title);
   if (name !== 'desktop') return ids;
   await page.keyboard.press('ArrowLeft');
-  await frame(page, renderer, ids.at(-2));
+  await frame(page, renderer, 'form-klein');
   await page.keyboard.press('ArrowRight');
   await frame(page, renderer, 'form-hopf');
-
-  for (const id of ids.slice(0, -1)) {
+  for (const id of ids) {
     await click('#index');
-    await click(`#permanent a[href="#${id}"]`);
+    await click('#list a[href="#' + id + '"]');
     await frame(page, renderer, id);
     await readLabel(page, id);
   }
-  console.log('Verified', ids.length, 'permanent works and labels');
+  console.log('Verified', ids.length, 'interleaved works and labels');
   return ids;
 }
 
@@ -202,8 +164,10 @@ async function lighting(page, ids) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await checkIdle(page, false);
   const failures = [];
-  for (const id of [...ids, 'discover-1', 'discover-2', 'discover-3', 'discover-4']) {
-    await page.goto(new URL('#' + id, url).href);
+  const permanent = ids.filter(id => !id.startsWith('discover-'));
+  assert.equal(permanent.length, 16);
+  for (const id of [...permanent, 'discover-1', 'discover-2', 'discover-3', 'discover-4']) {
+    await page.goto(new URL('#' + id, page.url()).href);
     await frame(page, 'webgl', id);
     const { changed, drift } = await page.locator('#stage').evaluate(sampleLighting);
     console.log('Lighting', id, `changed=${changed}px restoreDiff=${drift}px`);
@@ -212,22 +176,62 @@ async function lighting(page, ids) {
   return failures;
 }
 
+async function discoveries(page, renderer, name) {
+  const click = selector => page.locator(selector).click();
+  await click('#index');
+  await page.locator('#position').fill('3');
+  await click('#locate');
+  await frame(page, renderer, 'discover-1');
+  const first = await readLabel(page, 'discover-1');
+  await click('#save');
+  await page.locator('#save[aria-pressed=true]').waitFor();
+  await click('#next');
+  await frame(page, renderer, 'klein');
+  assert.equal(await page.locator('#count').innerText(), 'Nº 004');
+  await click('#prev');
+  await frame(page, renderer, 'discover-1');
+  await click('#strip a[href="#arc-cell"]');
+  await frame(page, renderer, 'arc-cell');
+  if (name !== 'phone') await page.reload({ waitUntil: 'networkidle' });
+  await click('#favorites');
+  await click('#list a[href="#discover-1"]');
+  await frame(page, renderer, 'discover-1');
+  assert.equal(await readLabel(page, 'discover-1'), first);
+  await click('#discover');
+  await page.waitForFunction(() => document.documentElement.dataset.work !== 'discover-1');
+  const random = new URL(page.url()).hash;
+  await page.reload({ waitUntil: 'networkidle' });
+  await frame(page, renderer, random.slice(1));
+  if (name === 'phone') {
+    // Storage is blocked. The bookmark survived navigation but must not survive reload.
+    await click('#favorites');
+    await page.locator('#collection[open] #list').waitFor();
+    assert.equal(await page.locator('#list a').count(), 0);
+    await page.keyboard.press('Escape');
+  }
+  for (const n of [2, 3, 4]) {
+    await page.goto(new URL('#discover-' + n, page.url()).href);
+    await frame(page, renderer, 'discover-' + n);
+    assert.notEqual(await readLabel(page, 'discover-' + n), first);
+  }
+}
+
 async function loseContext(page) {
   await page.locator('#stage').evaluate(canvas => {
     const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
     gl.getExtension('WEBGL_lose_context').loseContext();
   });
   await frame(page, 'canvas', 'discover-4');
-  await discover(page, 'canvas', 5);
-  await page.locator('#next').click();
-  await frame(page, 'canvas', 'discover-6');
-  await page.locator('#prev').click();
-  await frame(page, 'canvas', 'discover-5');
-  await discover(page, 'canvas', 7);
-  await page.goto(new URL('#discover-999999', url).href);
+  for (const id of ['verification', 'outreach', 'discover-5']) {
+    await page.locator('#next').click();
+    await frame(page, 'canvas', id);
+  }
+  await page.goto(new URL('#discover-999999', page.url()).href);
   await frame(page, 'canvas', 'discover-999999');
   await page.locator('#next').click();
-  await frame(page, 'canvas', 'discover-1');
+  await frame(page, 'canvas', 'hopf');
+  await page.locator('#prev').click();
+  await frame(page, 'canvas', 'discover-999999');
 }
 
 async function orbit(page, touch) {
