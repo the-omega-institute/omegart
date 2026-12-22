@@ -6,23 +6,22 @@ const $ = id => document.getElementById(id)
 const root = document.documentElement
 const tour = $('tour')
 const { at, position, size } = exhibition(works)
-const code = number => String(number).padStart(3, '0')
 const tourSeconds = 12
 const t = (zh, english) => en ? english : zh
 let en = 0, work, current, progress = 1, storage = true
 const saved = new Set()
 try {
-  const data = JSON.parse(localStorage.getItem('omegart') || localStorage.getItem('omega-art') || '{}')
+  const data = JSON.parse(localStorage.getItem('omegart') || '{}')
   en = Number(data.en === 1)
-  progress = position(data.last) || position('discover-' + data.progress) || 1
+  progress = position(data.last) || 1
   if (Array.isArray(data.ids)) {
-    for (const id of data.ids) if (typeof id === 'string' && position(id)) saved.add(id)
+    for (const code of data.ids) if (position(code)) saved.add(code.toUpperCase())
   }
 } catch { storage = false }
 
 function persist() {
   try {
-    localStorage.setItem('omegart', JSON.stringify({ en, last: at(progress).id, ids: [...saved] }))
+    localStorage.setItem('omegart', JSON.stringify({ en, last: at(progress).code, ids: [...saved] }))
   } catch { storage = false }
 }
 
@@ -40,8 +39,8 @@ function button(element, icon, label, text = '') {
 function controls() {
   button($('pause'), paused ? 'play' : 'pause', paused ? t('继续旋转', 'Resume rotation') : t('暂停旋转', 'Pause rotation'))
   $('pause').setAttribute('aria-pressed', paused)
-  button($('save'), 'bookmark', saved.has(work.id) ? t('取消收藏', 'Unsave') : t('收藏', 'Save'))
-  $('save').setAttribute('aria-pressed', saved.has(work.id))
+  button($('save'), 'bookmark', saved.has(work.code) ? t('取消收藏', 'Unsave') : t('收藏', 'Save'))
+  $('save').setAttribute('aria-pressed', saved.has(work.code))
   const full = document.fullscreenElement
   const label = full ? t('退出全屏', 'Exit fullscreen') : t('全屏', 'Fullscreen')
   button($('expand'), full ? 'shrink' : 'expand', label, label)
@@ -53,13 +52,17 @@ function controls() {
 function preview(i, caption) {
   const w = at(i)
   const link = document.createElement('a')
-  link.href = '#' + code(w.number)
-  const label = code(w.number) + '  ' + w.title[en]
+  link.href = '#' + w.code
+  const label = w.code + '  ' + w.title[en]
   link.title = label
   link.setAttribute('aria-label', label)
   if (i === current) link.setAttribute('aria-current', 'true')
   link.append(thumbnail(w))
-  if (caption) link.append(label)
+  if (caption) {
+    const serial = document.createElement('span')
+    serial.textContent = w.code
+    link.append(w.title[en], serial)
+  }
   return link
 }
 
@@ -78,7 +81,7 @@ function annotate() {
   document.title = work.title[en] + ' · Omegart'
   $('lang').textContent = t('EN', '中文')
   $('lang').title = t('English', '简体中文')
-  $('count').textContent = $('number').textContent = 'Nº ' + code(work.number)
+  $('count').textContent = $('number').textContent = 'Nº ' + work.code
   $('label-title').textContent = $('title').textContent = work.title[en]
   $('subtitle').textContent = work.title[1 - en]
   $('subtitle').lang = en ? 'zh-CN' : 'en'
@@ -103,7 +106,7 @@ function annotate() {
   button($('favorites'), 'bookmark', t('我的收藏', 'Saved'), t('我的收藏', 'Saved'))
   button($('back'), 'arrow-left', t('上一页', 'Previous page'))
   button($('forward'), 'arrow-right', t('下一页', 'Next page'))
-  $('jump-label').textContent = t('作品编号', 'Work number')
+  $('jump-label').textContent = t('作品编码', 'Work code')
   $('locate').textContent = t('前往', 'Go')
   controls()
   strip()
@@ -121,17 +124,16 @@ function appear() {
 function route() {
   if (work) appear()
   const key = location.hash.slice(1)
-  current = position(key) || position('hopf')
+  current = position(key) || 1
   work = at(current)
-  const canonical = code(work.number)
-  if (key !== canonical) history.replaceState(null, '', '#' + canonical)
+  if (key !== work.code) history.replaceState(null, '', '#' + work.code)
   display(work)
   annotate()
   scheduleTour()
 }
 
 function go(i) {
-  if (i !== current) location.hash = code(at(i).number)
+  if (i !== current) location.hash = at(i).code
 }
 function step(direction, automatic = false) {
   const next = (current - 1 + direction + size) % size + 1
@@ -140,7 +142,7 @@ function step(direction, automatic = false) {
     persist()
   }
   if (automatic) {
-    history.replaceState(null, '', '#' + code(at(next).number))
+    history.replaceState(null, '', '#' + at(next).code)
     route()
   } else go(next)
 }
@@ -194,7 +196,7 @@ function showList(start) {
   $('jump').hidden = !!bookmarks
   if (!bookmarks) {
     $('position').setCustomValidity('')
-    $('position').value = code(at(first).number)
+    $('position').value = at(first).code
   }
   $('collection').showModal()
 }
@@ -202,7 +204,7 @@ $('index').onclick = () => {
   bookmarks = null
   $('index-title').textContent = t('作品索引', 'Collection')
   showList(1 + pageSize * Math.floor((current - 1) / pageSize))
-  $('position').value = code(at(progress).number)
+  $('position').value = at(progress).code
   $('list').querySelector('[aria-current]').scrollIntoView({block: 'nearest'})
 }
 $('favorites').onclick = () => {
@@ -216,9 +218,9 @@ $('position').oninput = e => e.target.setCustomValidity('')
 $('jump').onsubmit = e => {
   e.preventDefault()
   const field = $('position')
-  const slot = position(field.value)
+  const slot = position(field.value.trim())
   if (!slot) {
-    field.setCustomValidity(t('这个编号尚未分配', 'No work has this number yet'))
+    field.setCustomValidity(t('没有找到这个作品编码', 'No work matches this code'))
     field.reportValidity()
     return
   }
@@ -268,11 +270,11 @@ function notify(message) {
   messageTimer = setTimeout(() => { $('notice').textContent = '' }, 2400)
 }
 $('save').onclick = () => {
-  if (!saved.delete(work.id)) saved.add(work.id)
+  if (!saved.delete(work.code)) saved.add(work.code)
   persist()
   controls()
   if (!storage) notify(t('收藏仅在本页有效', 'Saved for this visit only'))
-  else notify(saved.has(work.id) ? t('已收藏', 'Saved') : t('已取消收藏', 'Removed'))
+  else notify(saved.has(work.code) ? t('已收藏', 'Saved') : t('已取消收藏', 'Removed'))
 }
 $('lang').onclick = () => {
   en = 1 - en

@@ -1,7 +1,7 @@
-// Published numbers and IDs are permanent. Array order only sets the walking route.
+// Codes are permanent within a structure. Only array order determines the walk.
 export const works = [
   {
-    number: 1,
+    code: 'HOPF-000001',
     id: 'hopf',
     title: ['相生', 'Entwined'],
     name: ['Hopf 纤维丛', 'Hopf fibration'],
@@ -11,7 +11,7 @@ export const works = [
     ]
   },
   {
-    number: 2,
+    code: 'SPHERICAL-000001',
     id: 'arc-cell',
     title: ['穹隅', 'Corner of the Sky'],
     name: ['球面三角胞腔', 'Spherical triangular cell'],
@@ -21,7 +21,7 @@ export const works = [
     ]
   },
   {
-    number: 3,
+    code: 'KLEIN-000001',
     id: 'klein',
     title: ['回身', 'About Face'],
     name: ['克莱因瓶的八字浸入', 'Figure-eight Klein bottle'],
@@ -31,7 +31,7 @@ export const works = [
     ]
   },
   {
-    number: 4,
+    code: 'GOLDEN-000001',
     id: 'golden-breath',
     title: ['凝息', 'Held Breath'],
     name: ['黄金谐波球与格雷码立方体', 'Golden harmonics and Gray code cube'],
@@ -41,7 +41,7 @@ export const works = [
     ]
   },
   {
-    number: 17,
+    code: 'PASCAL-000001',
     id: 'pascal-sail',
     title: ['漏风', 'Wind Through Lace'],
     name: ['杨辉三角的奇偶性', 'Parity in Pascal’s triangle'],
@@ -51,7 +51,7 @@ export const works = [
     ]
   },
   {
-    number: 18,
+    code: 'FIBONACCI-000001',
     id: 'fibonacci-bloom',
     title: ['叠芳', 'Petal by Petal'],
     name: ['斐波那契数列', 'Fibonacci sequence'],
@@ -61,7 +61,7 @@ export const works = [
     ]
   },
   {
-    number: 19,
+    code: 'CHEBYSHEV-000001',
     id: 'chebyshev-weave',
     title: ['错综', 'Over and Under'],
     name: ['切比雪夫空间曲线', 'Chebyshev space curve'],
@@ -71,7 +71,7 @@ export const works = [
     ]
   },
   {
-    number: 5,
+    code: 'BLOCH-000001',
     id: 'direction',
     title: ['遥望', 'Across the Dial'],
     name: ['布洛赫球对跖点', 'Bloch sphere antipodes'],
@@ -81,7 +81,7 @@ export const works = [
     ]
   },
   {
-    number: 6,
+    code: 'ICOSA-000001',
     id: 'research',
     title: ['结晶', 'Facets'],
     name: ['正二十面体', 'Regular icosahedron'],
@@ -91,7 +91,7 @@ export const works = [
     ]
   },
   {
-    number: 7,
+    code: 'TAYLOR-000001',
     id: 'books',
     title: ['渐近', 'Page by Page'],
     name: ['指数函数的泰勒多项式', 'Taylor polynomials of the exponential'],
@@ -101,7 +101,7 @@ export const works = [
     ]
   },
   {
-    number: 8,
+    code: 'GRAY-000001',
     id: 'studio',
     title: ['一笔', 'One Stroke'],
     name: ['Cl(3,0) 格雷码回路', 'Gray code cycle in Cl(3,0)'],
@@ -111,7 +111,7 @@ export const works = [
     ]
   },
   {
-    number: 9,
+    code: 'HOPF-000003',
     id: 'verification',
     title: ['三巡', 'Three Orbits'],
     name: ['Hopf 纤维的立体投影', 'Stereographic projection of Hopf fibres'],
@@ -121,7 +121,7 @@ export const works = [
     ]
   },
   {
-    number: 10,
+    code: 'CAPS-000001',
     id: 'outreach',
     title: ['交眸', 'Shared Gaze'],
     name: ['球冠交集', 'Intersection of spherical caps'],
@@ -131,7 +131,7 @@ export const works = [
     ]
   },
   {
-    number: 11,
+    code: 'TRIDISK-000001',
     id: 'publication',
     title: ['折痕', 'Crease'],
     name: ['圆盘的三角剖分', 'Triangulated disc'],
@@ -141,7 +141,7 @@ export const works = [
     ]
   },
   {
-    number: 12,
+    code: 'GOLDEN-000002',
     id: 'review',
     title: ['潮汐', 'Tides'],
     name: ['黄金双频曲面', 'Golden-ratio harmonics'],
@@ -151,7 +151,7 @@ export const works = [
     ]
   },
   {
-    number: 13,
+    code: 'MOBIUS-000001',
     id: 'form-mobius',
     title: ['独岸', 'One Shore'],
     name: ['莫比乌斯带', 'Möbius strip'],
@@ -161,7 +161,7 @@ export const works = [
     ]
   },
   {
-    number: 14,
+    code: 'PROJECTIVE-000001',
     id: 'form-plane',
     title: ['初绽', 'Unfolding'],
     name: ['实射影平面', 'Real projective plane'],
@@ -171,7 +171,7 @@ export const works = [
     ]
   },
   {
-    number: 15,
+    code: 'KLEIN-000002',
     id: 'form-klein',
     title: ['合缝', 'Joined'],
     name: ['双莫比乌斯带拼合的克莱因瓶', 'Klein bottle from two Möbius strips'],
@@ -181,7 +181,7 @@ export const works = [
     ]
   },
   {
-    number: 16,
+    code: 'HOPF-000002',
     id: 'form-hopf',
     title: ['重澜', 'Nested Tides'],
     name: ['嵌套环面上的 Hopf 纤维', 'Hopf fibres on nested tori'],

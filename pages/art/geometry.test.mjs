@@ -236,55 +236,75 @@ for (const work of [...works, ...samples]) {
 }
 console.log('Checked 999999 distinct parameter addresses and', works.length + samples.length, 'sculptures')
 
-// A published catalogue number must keep resolving to its original sculpture
+// A published code must keep resolving to its original sculpture
 // even if the curator moves it or inserts another work before it.
-const published = [
-  'hopf', 'arc-cell', 'klein', 'golden-breath', 'direction', 'research', 'books', 'studio',
-  'verification', 'outreach', 'publication', 'review', 'form-mobius', 'form-plane',
-  'form-klein', 'form-hopf', 'pascal-sail', 'fibonacci-bloom', 'chebyshev-weave',
-]
-test('permalinks survive reordering and a new acquisition', () => {
-  assert.equal(works.length, published.length)
-  const extra = { id: 'next-work', number: published.length + 1 }
-  for (const catalogue of [works, [extra, ...works.toReversed()]]) {
+const published = {
+  hopf: 'HOPF-000001',
+  'form-hopf': 'HOPF-000002',
+  verification: 'HOPF-000003',
+  'arc-cell': 'SPHERICAL-000001',
+  klein: 'KLEIN-000001',
+  'form-klein': 'KLEIN-000002',
+  'golden-breath': 'GOLDEN-000001',
+  review: 'GOLDEN-000002',
+  direction: 'BLOCH-000001',
+  research: 'ICOSA-000001',
+  books: 'TAYLOR-000001',
+  studio: 'GRAY-000001',
+  outreach: 'CAPS-000001',
+  publication: 'TRIDISK-000001',
+  'form-mobius': 'MOBIUS-000001',
+  'form-plane': 'PROJECTIVE-000001',
+  'pascal-sail': 'PASCAL-000001',
+  'fibonacci-bloom': 'FIBONACCI-000001',
+  'chebyshev-weave': 'CHEBYSHEV-000001',
+}
+test('codes survive reordering and independent acquisitions in the same release', () => {
+  assert.deepEqual(Object.fromEntries(works.map(w => [w.id, w.code])), published)
+  const extra = [
+    { id: 'another-sail', code: 'PASCAL-000002' },
+    { id: 'another-bloom', code: 'FIBONACCI-000002' },
+    { id: 'new-base', code: 'NEWBASE-000001' },
+  ]
+  for (const catalogue of [works, [...extra, ...works.toReversed()]]) {
     const { at, position, size } = exhibition(catalogue)
     assert.equal(size, catalogue.length + 999999)
-    for (const [i, id] of published.entries()) {
-      const slot = position(String(i + 1).padStart(3, '0'))
+    for (const [id, code] of Object.entries(published)) {
+      const slot = position(code)
       assert.ok(slot > 0, id)
-      assert.equal(position(id), slot)
+      assert.equal(position(code.toLowerCase()), slot)
       assert.equal(at(slot).id, id)
-      assert.equal(at(slot).number, i + 1)
+      assert.equal(at(slot).code, code)
     }
-    if (catalogue !== works) assert.equal(at(position(String(extra.number))), extra)
+    for (const entry of catalogue) assert.equal(at(position(entry.code)), entry)
     for (let n = 1; n <= 999999; n++) {
-      const slot = position(String(1000000 + n))
-      assert.equal(slot, position('discover-' + n))
-      assert.equal(slot, n <= Math.floor(catalogue.length / 2) ? 3 * n : catalogue.length + n)
+      const slot = n <= Math.floor(catalogue.length / 2) ? 3 * n : catalogue.length + n
+      const base = ['TORUSKNOT', 'RULED', 'SHELL', 'ENNEPER'][(n - 1) % 4]
+      const { rank } = address(n)
+      const code = base + '-' + String(rank + 1).padStart(6, '0')
+      assert.equal(position(code), slot, code)
+      if (catalogue === works) assert.equal(at(slot).code, code)
     }
-    for (const i of [...Array.from({ length: 32 }, (_, j) => j + 1), 13078, size]) {
-      const work = at(i)
-      assert.equal(position(work.id), i)
-      assert.equal(position(String(work.number)), i)
-      if (work.id.startsWith('discover-')) assert.equal(work.number, 1000000 + Number(work.id.slice(9)))
-    }
-    assert.equal(at(size).id, 'discover-999999')
+    assert.equal(at(size).code, 'SHELL-230064')
   }
 })
 
-test('unassigned numbers and malformed links do not resolve', () => {
+test('unassigned codes and malformed links do not resolve', () => {
   const { position } = exhibition(works)
-  for (const id of ['bad', 'discover-0', 'discover-01', 'discover-1bad', 'discover-1000000',
-    '000', '999999', '001x', '1.5', '-1', '1e2', '1000000', '2000000', '', null, 1]) {
-    assert.equal(position(id), 0)
+  for (const id of ['klein', '017', '1000009', 'discover-9', 'discover-0', 'discover-01', 'discover-1bad', 'discover-1000000',
+    '000', '999999', '001x', '1.5', '-1', '1e2', '1000000', '2000000', '', null, 1,
+    'HOPF-000000', 'PASCAL-0000010', 'FIBONACCI-1', 'TORUSKNOT-000000', 'SHELL-250001',
+    'ENNEPER-230064', 'SHELL-100001x', 'MISSING-000001']) {
+    assert.equal(position(id), 0, String(id))
   }
 })
 
 test('reject ambiguous catalogue entries', () => {
-  const number = published.length + 1
-  for (const entry of [{ id: 'hopf', number }, { id: 'x', number: 1 },
-    { id: 'discover-5', number }, { id: '120', number }, { id: 'x' }, { number },
-    { id: 'x', number: 1000001 }, { id: 'x', number: -1 }, { id: 'x', number: 1.5 }]) {
+  const code = 'PASCAL-000002'
+  for (const entry of [{ id: 'hopf', code }, { id: 'x', code: 'HOPF-000001' },
+    { id: 'discover-5', code }, { id: '120', code }, { id: 'x' }, { code },
+    { id: 'x', code: 'pascal-1' }, { id: 'x', code: 'SHELL-000001' },
+    { id: 'x', code: 'HOPF-000000' }]) {
     assert.throws(() => exhibition([...works, entry]), RangeError)
   }
 })
