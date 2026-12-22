@@ -19,6 +19,17 @@ function shore(group) {
   })
   assert.equal(broken.length, 0, `colour breaks at ${broken.length} seams, including ${broken.slice(0, 3)}`)
   assert(vector(color, paths[32].first).z > 0.5, 'retain the pearl highlight')
+  // Check the illuminated surface too. Its two ends meet with reversed
+  // orientation, but the highlight and the grooves continue along the strip.
+  const surface = group.children.find(part => part.isMesh).geometry.attributes
+  const stride = paths[0].steps + 1
+  for (let i = 0; i < surface.position.count; i += stride) {
+    const j = surface.position.count - 1 - i
+    assert(vector(surface.position, i).distanceTo(vector(surface.position, j)) < 1e-6)
+    assert(vector(surface.normal, i).dot(vector(surface.normal, j)) < -0.999)
+    assert(vector(surface.strand, i).dot(vector(surface.strand, j)) > 0.999)
+    assert.equal(surface.uv.getX(i), surface.uv.getX(j))
+  }
 }
 
 // Each directed triangle edge needs a mate even where a sharp normal splits a vertex.
@@ -95,7 +106,10 @@ for (const work of [...works, ...samples]) {
   if (work.id === 'studio') await test('eight joined turns', () => stroke(group))
   if (work.id === 'research') await test('twenty crystal facets', () => facets(group))
   for (const { geometry, material } of group.children) {
-    assert(geometry.attributes.position.array.every(Number.isFinite), work.id)
+    for (const attribute of Object.values(geometry.attributes)) {
+      assert(attribute.array.every(Number.isFinite), work.id)
+    }
+    if (geometry.index) assert(geometry.index.array.every(i => i < geometry.attributes.position.count), work.id)
     geometry.dispose()
     material.dispose()
   }

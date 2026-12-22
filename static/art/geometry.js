@@ -10,6 +10,7 @@ function finishMaterial(T, tint, polish, accent = tint) {
   const woven = tint !== undefined
   return new T.ShaderMaterial({
     lights: true, side: T.DoubleSide, vertexColors: !woven,
+    polygonOffset: woven, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
     defines: woven ? { WOVEN: 1 } : {},
     uniforms: T.UniformsUtils.merge([T.UniformsLib.lights, {
       base: { value: new T.Color(tint) }, accent: { value: new T.Color(accent) },
@@ -41,7 +42,7 @@ function finishMaterial(T, tint, polish, accent = tint) {
       varying vec2 grain;
       varying float depth;
       void main() {
-        vec3 t = normalize(axis);
+        vec3 t = axis / max(length(axis), 1e-6);
         vec3 l = vec3(0., 1., 0.), key = vec3(0.), sky = vec3(0.);
         #if NUM_DIR_LIGHTS > 0
           l = directionalLights[0].direction;
@@ -55,7 +56,7 @@ function finishMaterial(T, tint, polish, accent = tint) {
         float silk = exp(-36. * along * along);
         float nearSide = smoothstep(-.65, .6, depth);
         #ifdef WOVEN
-          vec3 n = normalize(face);
+          vec3 n = face / max(length(face), 1e-6);
           if (n.z < 0.) n = -n;
           vec3 r = 2. * n.z * n - vec3(0.,0.,1.);
           float rim = pow(max(0., 1. - n.z), 3.);
@@ -93,21 +94,30 @@ function finishMaterial(T, tint, polish, accent = tint) {
 
 // Build an indexed strip from adjacent parameter curves. Keep the original
 // samples for the Canvas projection and accessible low-cost previews.
-function cloth(T, positions, axes, rows, steps, tint, polish, accent, join) {
+function cloth(T, positions, axes, paths, count, tint, polish, { accent, join, every = 1 }) {
   const geometry = new T.BufferGeometry()
   const uv = [], faces = []
+  const { steps } = paths.at(-count)
   const stride = steps + 1
+  // Sample a smooth sheet more sparsely than its engraved fibres.
+  const rows = 1 + (count - 1) / every
+  const points = new Float32Array(rows * stride * 3), tangents = new Float32Array(points.length)
   for (let j = 0; j < rows; j++) {
+    const { first } = paths.at(j * every - count)
+    for (let d = 0; d < stride * 3; d++) {
+      points[j * stride * 3 + d] = positions[first * 3 + d]
+      tangents[j * stride * 3 + d] = axes[first * 3 + d]
+    }
     for (let i = 0; i <= steps; i++) {
-      uv.push(Math.min(j, rows - 1 - j), j / (rows - 1))
+      uv.push(every * Math.min(j, rows - 1 - j), j / (rows - 1))
       if (i && j) {
         const k = j * stride + i
         faces.push(k - stride - 1, k - stride, k, k, k - 1, k - stride - 1)
       }
     }
   }
-  geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
-  geometry.setAttribute('strand', new T.Float32BufferAttribute(axes, 3))
+  geometry.setAttribute('position', new T.BufferAttribute(points, 3))
+  geometry.setAttribute('strand', new T.BufferAttribute(tangents, 3))
   geometry.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   geometry.setIndex(faces)
   geometry.computeVertexNormals()
@@ -124,7 +134,7 @@ function cloth(T, positions, axes, rows, steps, tint, polish, accent, join) {
   }
   if (join === 'poles') {
     for (let i = 0; i <= steps; i++) weld(i, (rows - 1) * stride + i)
-  } else {
+  } else if (join !== 'open') {
     const reverse = join === 'reverse'
     for (let j = 0; j < rows; j++) weld(j * stride, (reverse ? rows - 1 - j : j) * stride + steps, reverse ? -1 : 1)
   }
@@ -153,11 +163,11 @@ function threads(T, group, projection) {
       if (i > first) indices.push(i - 1, i)
     }
   }
-  trace.weave = (rows, tint, polish, accent, join) => {
+  trace.weave = (rows, tint, polish, options = {}) => {
     if (projection) return
-    const { first, steps } = paths.at(-rows)
+    const { steps } = paths.at(-rows)
     indices.length -= 2 * rows * steps
-    group.add(cloth(T, positions.slice(first * 3), axes.slice(first * 3), rows, steps, tint, polish, accent, join))
+    group.add(cloth(T, positions, axes, paths, rows, tint, polish, options))
   }
   function finish() {
     const geometry = new T.BufferGeometry()
@@ -166,7 +176,9 @@ function threads(T, group, projection) {
     geometry.setIndex(indices)
     geometry.userData.paths = paths
     if (!projection) geometry.setAttribute('strand', new T.Float32BufferAttribute(axes, 3))
-    return new T.LineSegments(geometry, projection ? new T.LineBasicMaterial() : finishMaterial(T))
+    const lines = new T.LineSegments(geometry, projection ? new T.LineBasicMaterial() : finishMaterial(T))
+    lines.visible = indices.length > 0
+    return lines
   }
   return { trace, finish }
 }
@@ -197,7 +209,7 @@ function hopf(T, trace) {
       trace(192, t => circle(t * tau, latitude, longitude), colour,
         t => gain * (0.048 + 1.6 * cos(t * tau + offset * 1.2 + k) ** 4))
     }
-    trace.weave(91, [0xadc4ff, 0xfe300b, 0xffebce][k], k === 1 ? .78 : 1)
+    trace.weave(91, [0xadc4ff, 0xfe300b, 0xffebce][k], k === 1 ? .78 : 1, { every: 3 })
   }
   trace(160, t => circle(t * tau, PI / 2, 0), 0xffad83)
   trace(160, t => {
@@ -270,7 +282,7 @@ function klein(T, trace) {
     trace(320, t => surface(2 * tau * t, v), i % 20 ? (i < 60 ? 0x6dfbff : 0xf2acff) : 0xffdea9,
       t => 0.08 + 1.21 * sin(2 * tau * t + 2 * v) ** 4)
   }
-  trace.weave(119, 0x26cad2, .64, 0xa86cea)
+  trace.weave(119, 0x26cad2, .64, { accent: 0xa86cea, every: 2 })
   for (let i = 0; i < 32; i++) {
     const u = tau * i / 32
     trace(128, t => surface(u, t * tau), i % 4 ? 0x6f94be : 0xff9f88,
@@ -292,7 +304,7 @@ function goldenBreath(T, trace) {
     trace(144, t => breath(t * PI, u + t * tau / phi), i % 7 ? 0xffae28 : 0xffffce,
       t => 0.14 + 1.6 * cos(PI * t + 1.5 * u) ** 4)
   }
-  trace.weave(169, 0xff9b19, .94, undefined, 'poles')
+  trace.weave(169, 0xff9b19, .94, { join: 'poles', every: 2 })
   for (let i = 1; i < 18; i++) {
     trace(168, t => breath(i * PI / 18, t * tau), 0xff7541, t => 0.4 + 0.33 * sin(t * tau * 3 - phase))
   }
@@ -327,7 +339,9 @@ export function sculpture(THREE, { id, draw }, projection = false) {
   else if (Object.hasOwn(pieces, id)) pieces[id](THREE, lines.trace, group)
   else live(THREE, group, lines.trace, id)
   group.add(lines.finish())
-  const centre = new THREE.Box3().setFromObject(group, true).getCenter(new THREE.Vector3())
+  // The two reference circles shift the bounding box away from the Hopf axis.
+  const centre = new THREE.Vector3()
+  if (id !== 'hopf') new THREE.Box3().setFromObject(group, true).getCenter(centre)
   let radius = 0
   const point = new THREE.Vector3()
   for (const { geometry } of group.children) {

@@ -28,6 +28,7 @@ export function live(T, group, trace, id) {
         silk(30, (u, v) => axis.clone().multiplyScalar(d * (1.1 - 0.2 * v))
           .addScaledVector(normal, 0.09 * sin(u) * sin(PI * v))
           .add(V(0, 0.09 * cos(u) * sin(PI * v), 0)), d < 0 ? ice : coral, 48)
+        trace.weave(31, d < 0 ? ice : coral, .82)
       }
       break
     }
@@ -63,6 +64,7 @@ export function live(T, group, trace, id) {
           segment(page(x, 0), page(x, 1), ink, i % 8 ? 0.13 : 1)
         }
         for (let j = 0; j <= 16; j++) trace(80, t => page(2 * t - 1, j / 16), j === 16 ? pearl : ink)
+        trace.weave(17, ink, .35, { join: 'open', accent: pearl })
       }
       break
     }
@@ -120,11 +122,13 @@ export function live(T, group, trace, id) {
           return V(cos(eta) * cos(a), sin(eta) * cos(u), cos(eta) * sin(a))
             .divideScalar(1 - (nested ? 0.97 : 1) * sin(eta) * sin(u))
         }, (nested ? [coral, gold, ice] : [0x7379ff, ice, 0x58f1b0])[j])
-        if (!nested) trace.weave(93, [0x6269ff, 0x61dafc, 0x23db9a][j], .95)
+        if (!nested) trace.weave(93, [0x6269ff, 0x61dafc, 0x23db9a][j], .95, { every: 4 })
       }
       break
     }
     case 'outreach': {
+      // Both rims and the lens lie on one sphere. Leave their crossings open
+      // so that coincident sheets cannot compete for the same depth.
       const tilt = 34 * PI / 180, angle = 58 * PI / 180
       for (const sign of [-1, 1]) {
         silk(32, (u, v) => {
@@ -173,7 +177,7 @@ export function live(T, group, trace, id) {
         const w = 0.46 * (2 * v - 1), r = 1 + w * cos(1.5 * u)
         return V(r * cos(u), w * sin(1.5 * u), r * sin(u))
       }, 0xff8137, 240, (i, count) => Math.min(i, count - i))
-      trace.weave(169, 0xee731e, .32, undefined, 'reverse')
+      trace.weave(169, 0xee731e, .32, { join: 'reverse', every: 4 })
       break
     case 'form-plane':
       silk(156, (u, v) => {
@@ -182,7 +186,7 @@ export function live(T, group, trace, id) {
         return V(sqrt(2) * c * cos(2 * u) + cos(u) * h, 3 * c, sqrt(2) * c * sin(2 * u) - sin(u) * h)
           .divideScalar(d)
       }, 0xff7aba, 192)
-      trace.weave(157, 0xf97596, .12, 0xffdcb8)
+      trace.weave(157, 0xf97596, .12, { accent: 0xffdcb8, every: 2 })
       break
     case 'form-klein':
       for (const side of [-1, 1]) {
