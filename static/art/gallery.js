@@ -1,6 +1,6 @@
 import { works } from './catalog.js'
 import { exhibition } from './discover.js'
-import { display, thumbnail, reset, magnify, motion, pause, paused } from './stage.js'
+import { display, thumbnail, reset, magnify, motion, pause, paused, flip, isolate, isolated } from './stage.js'
 
 const $ = id => document.getElementById(id)
 const root = document.documentElement
@@ -40,8 +40,12 @@ function controls() {
   $('pause').setAttribute('aria-pressed', paused)
   button($('save'), 'bookmark', saved.has(work.id) ? t('取消收藏', 'Unsave') : t('收藏', 'Save'))
   $('save').setAttribute('aria-pressed', saved.has(work.id))
-  button($('expand'), document.fullscreenElement ? 'shrink' : 'expand',
-    document.fullscreenElement ? t('退出全屏', 'Exit fullscreen') : t('全屏', 'Fullscreen'))
+  const full = document.fullscreenElement
+  const label = full ? t('退出全屏', 'Exit fullscreen') : t('全屏', 'Fullscreen')
+  button($('expand'), full ? 'shrink' : 'expand', label, label)
+  $('threads').hidden = work.id !== 'hopf'
+  $('threads').textContent = isolated ? t('织回', 'Reweave') : t('抽丝', 'Isolate pair')
+  $('threads').setAttribute('aria-pressed', isolated)
 }
 
 function preview(i, caption) {
@@ -59,6 +63,7 @@ function preview(i, caption) {
 
 function strip() {
   const bar = $('strip')
+  if (!bar.matches(':popover-open')) return
   const count = Math.max(3, Math.min(11, Math.floor(bar.clientWidth / (innerWidth < 760 ? 63 : 103))))
   const start = Math.min(size - count + 1, Math.max(1, current - Math.floor(count / 2)))
   const focus = bar.contains(document.activeElement)
@@ -79,7 +84,11 @@ function annotate() {
   $('description').textContent = work.description[en]
   $('stage').setAttribute('aria-label', work.name[en])
   $('gesture').textContent = t('拖动旋转', 'Drag to rotate')
-  button($('info'), 'info', t('作品详情', 'About the work'), work.name[en])
+  for (const [id, label] of [['more', t('更多操作', 'More controls')], ['near', t('相邻作品', 'Nearby works')]]) {
+    $(id).title = label
+    $(id).setAttribute('aria-label', label)
+  }
+  button($('info'), 'info', t('作品详情', 'About the work'))
   button($('prev'), 'arrow-left', t('上一件', 'Previous'))
   button($('next'), 'arrow-right', t('下一件', 'Next'))
   button($('discover'), 'shuffle', t('随机漫游', 'Shuffle'), t('随机漫游', 'Shuffle'))
@@ -87,7 +96,7 @@ function annotate() {
   button($('out'), 'zoom-out', t('缩小', 'Zoom out'))
   button($('reset'), 'rotate-ccw', t('复位', 'Reset view'))
   for (const btn of document.querySelectorAll('.close')) button(btn, 'x', t('关闭', 'Close'))
-  button($('index'), 'layout-grid', t('作品索引', 'Collection'), t('作品索引', 'Collection'))
+  button($('index'), 'layout-grid', t('作品索引', 'Collection'), t('索引', 'Index'))
   button($('favorites'), 'bookmark', t('我的收藏', 'Saved'), t('我的收藏', 'Saved'))
   button($('back'), 'arrow-left', t('上一页', 'Previous page'))
   button($('forward'), 'arrow-right', t('下一页', 'Next page'))
@@ -98,7 +107,17 @@ function annotate() {
   strip()
 }
 
+let reveal
+function appear() {
+  reveal?.cancel()
+  if (!motion.matches) {
+    reveal = $('scene').animate([{ opacity: 0.15, filter: 'blur(4px)' }, { opacity: 1, filter: 'none' }],
+      { duration: 460, easing: 'cubic-bezier(.17,.7,.2,1)' })
+  }
+}
+
 function route() {
+  if (work) appear()
   const id = location.hash.slice(1)
   current = position(id) || 1
   work = at(current)
@@ -170,6 +189,31 @@ $('prev').onclick = () => step(-1)
 $('next').onclick = () => step(1)
 $('discover').onclick = () => go(1 + (current + Math.floor(Math.random() * (size - 1))) % size)
 window.addEventListener('resize', strip)
+$('strip').addEventListener('toggle', strip)
+$('strip').onclick = e => {
+  if (e.target.closest('a')) $('strip').hidePopover()
+}
+$('options').onclick = e => {
+  if (e.target.closest('#discover, #favorites, #expand')) $('options').hidePopover()
+}
+
+function quiet(on) {
+  for (const menu of [$('options'), $('strip')]) {
+    if (menu.matches(':popover-open')) menu.hidePopover()
+  }
+  root.classList.toggle('silent', on)
+  $('return').hidden = !on
+  $(on ? 'stage' : 'more').focus({ preventScroll: true })
+}
+$('quiet').onclick = () => quiet(true)
+$('return').onclick = () => quiet(false)
+$('gravity').onclick = () => $('gravity').setAttribute('aria-pressed', flip())
+$('threads').onclick = () => {
+  if (work.id !== 'hopf') return
+  isolate(!isolated)
+  controls()
+  appear()
+}
 let messageTimer
 function notify(message) {
   $('notice').textContent = message
@@ -198,13 +242,19 @@ $('expand').onclick = async () => {
 document.addEventListener('fullscreenchange', controls)
 $('pause').onclick = () => { pause(!paused); controls() }
 motion.onchange = () => { pause(motion.matches); controls() }
-$('reset').onclick = reset
+$('reset').onclick = () => { reset(); controls() }
 $('in').onclick = () => magnify(1.2)
 $('out').onclick = () => magnify(1 / 1.2)
 window.addEventListener('keydown', e => {
   if (e.altKey || e.ctrlKey || e.metaKey || document.querySelector('dialog[open]')) return
   if (e.key === 'ArrowLeft') step(-1)
   if (e.key === 'ArrowRight') step(1)
+  if (e.repeat) return
+  if (e.key === 'Escape' && !$('return').hidden) quiet(false)
+  if (e.key.toLowerCase() === 'h') quiet($('return').hidden)
+  if (e.key.toLowerCase() === 'g') $('gravity').click()
+  if (e.key.toLowerCase() === 't') $('threads').click()
+  if (e.key === '0') $('reset').click()
 })
 window.addEventListener('hashchange', route)
 route()

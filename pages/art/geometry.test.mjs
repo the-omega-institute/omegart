@@ -8,6 +8,22 @@ import { sculpture } from '../../static/art/geometry.js'
 const vector = (attribute, i) => new THREE.Vector3().fromBufferAttribute(attribute, i)
 const lines = group => group.children.find(part => part.isLineSegments && part.geometry.userData.paths).geometry
 
+test('Entwined isolates the same two closed fibres in both renderers', () => {
+  const samples = [false, true].map(projection => {
+    const group = sculpture(THREE, works.find(w => w.id === 'hopf'), projection)
+    const { attributes: { position }, userData: { paths } } = lines(group)
+    const selected = paths.filter(p => p.highlight)
+    assert.deepEqual(selected.map(p => p.highlight), [0xff4123, 0xfff8e9])
+    const circles = selected.map(({ first, steps }) => {
+      assert(vector(position, first).distanceTo(vector(position, first + steps)) < 1e-6)
+      return position.array.slice(first * 3, (first + steps) * 3)
+    })
+    assert.notDeepEqual(circles[0], circles[1])
+    return circles
+  })
+  assert.deepEqual(samples[0], samples[1])
+})
+
 function shore(group) {
   const { attributes: { position, color }, userData: { paths } } = lines(group)
   assert.equal(paths.length, 169)

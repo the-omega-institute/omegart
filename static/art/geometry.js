@@ -145,9 +145,9 @@ function threads(T, group, projection) {
   const positions = [], colours = [], indices = [], paths = []
   const axes = [], previous = new T.Vector3(), tangent = new T.Vector3()
   const ink = new T.Color()
-  function trace(steps, sample, colour, intensity = () => 1) {
+  function trace(steps, sample, colour, intensity = () => 1, highlight) {
     const first = positions.length / 3
-    paths.push({ first, steps })
+    paths.push({ first, steps, highlight })
     for (let i = 0; i <= steps; i++) {
       const t = i / steps
       const p = sample(t)
@@ -206,8 +206,10 @@ function hopf(T, trace) {
       const rim = i % 15 === 0
       const colour = rim ? palette[1] : palette[i % 5 === 0 ? 2 : 0]
       const gain = (rim ? 1.35 : 0.78 + 0.53 * cos(i * 2.4)) * (k === 1 ? 1.65 : 1)
+      // Isolate the central circle of the scarlet and pearl bundles on request.
+      const highlight = i === 0 && k > 0 ? (k === 1 ? 0xff4123 : 0xfff8e9) : undefined
       trace(192, t => circle(t * tau, latitude, longitude), colour,
-        t => gain * (0.048 + 1.6 * cos(t * tau + offset * 1.2 + k) ** 4))
+        t => gain * (0.048 + 1.6 * cos(t * tau + offset * 1.2 + k) ** 4), highlight)
     }
     trace.weave(91, [0xadc4ff, 0xfe300b, 0xffebce][k], k === 1 ? .78 : 1, { every: 3 })
   }

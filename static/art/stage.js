@@ -3,6 +3,10 @@ import { sculpture } from './geometry.js'
 
 const root = document.documentElement
 const host = document.querySelector('#scene')
+const water = document.querySelector('#water')
+const ripples = water.getContext('2d')
+const sample = document.createElement('canvas')
+const image = sample.getContext('2d')
 let canvas = host.querySelector('canvas')
 const scene = new T.Scene()
 const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 12)
@@ -15,12 +19,67 @@ let model, renderer, ctx, pointer, animation, previous
 let pitch, yaw, zoom, aspect
 export const motion = matchMedia('(prefers-reduced-motion: reduce)')
 export let paused = motion.matches
+export let isolated = false
+
+// Sample the near edge of the current frame before WebGL discards it.
+// The offsets depend only on the row, so pausing also freezes the water.
+function reflect() {
+  const { width, height } = sample
+  const floor = root.classList.contains('down')
+  image.clearRect(0, 0, width, height)
+  image.drawImage(canvas, 0, 0, width, height)
+  ripples.clearRect(0, 0, width, height)
+  for (let j = 0; j < height; j++) {
+    const distance = floor ? j / height : 1 - j / height
+    const wave = 0.35 * Math.sin(j * 0.72) + 0.3 * Math.cos(j * 5.42) + 0.8 * Math.sin(j * j * 17.38)
+    const x = wave * width * (0.002 + distance * 0.04)
+    const y = (floor ? 1 - distance * 0.65 : distance * 0.65) * height + wave * (1 + distance * 5)
+    ripples.globalAlpha = (0.7 + 0.24 * Math.sin(j * 31.94)) * (1 - 0.48 * distance)
+    ripples.drawImage(sample, 0, T.MathUtils.clamp(Math.floor(y), 0, height - 2), width, 2, x, j, width, 1)
+  }
+}
+
+export function flip() {
+  const floor = root.classList.toggle('down')
+  request()
+  return !floor
+}
+
+// Build tubes only when first needed. Sample the same centreline vertices as
+// the Canvas projection, with depth testing to show which circle crosses first.
+function makeFibres() {
+  const { geometry } = model.children.find(part => part.geometry.userData.paths)
+  return geometry.userData.paths.filter(path => path.highlight).map(({ first, steps, highlight }) => {
+    const points = Array.from({ length: steps }, (_, i) =>
+      new T.Vector3().fromBufferAttribute(geometry.attributes.position, first + i))
+    const curve = new T.CatmullRomCurve3(points, true)
+    const material = new T.MeshStandardMaterial({ color: highlight, emissive: highlight,
+      emissiveIntensity: 0.3, roughness: 0.34 })
+    return new T.Mesh(new T.TubeGeometry(curve, steps, 0.0048, 8, true), material)
+  })
+}
+
+export function isolate(value) {
+  if (isolated === value) return
+  isolated = value
+  root.classList.toggle('thin', isolated)
+  if (renderer) {
+    if (!model.userData.fibres) {
+      model.userData.original = model.children.filter(part => part.visible)
+      model.userData.fibres = makeFibres()
+      model.add(...model.userData.fibres)
+    }
+    for (const part of model.userData.original) part.visible = !isolated
+    for (const fibre of model.userData.fibres) fibre.visible = isolated
+  }
+  request()
+}
 
 // Each opening view keeps the feature that identifies the work in front of the
 // label. The four generated families use the same choice for every member so
 // a discovered sequence stays visually comparable while its geometry changes.
 const catalogueViews = {
-  hopf: { pitch: 1.36, yaw: -0.78, roll: -0.12, zoom: 0.95 },
+  hopf: { pitch: 1.47, yaw: 1.248, roll: -0.35, zoom: 0.98 },
   'arc-cell': { pitch: -0.62, yaw: 0.79, roll: 0, zoom: 0.92 },
   klein: { pitch: 0.71, yaw: 0.45, roll: -0.21, zoom: 0.96 },
   'golden-breath': { pitch: 0.46, yaw: 0.66, roll: 0.19, zoom: 0.92 },
@@ -49,7 +108,7 @@ function viewFor(work) {
   return catalogueViews[work.id] ?? familyViews[work.familyIndex]
 }
 
-function paint2d(canvas, ctx, model) {
+function paint2d(canvas, ctx, model, pairOnly = false) {
   const half = canvas.height / 2
   ctx.clearRect(0, 0, canvas.width, canvas.height)
   ctx.lineWidth = 0.85
@@ -72,8 +131,11 @@ function paint2d(canvas, ctx, model) {
       ctx.stroke()
       continue
     }
-    for (const { first, steps } of userData.paths) {
-      ctx.strokeStyle = color.fromBufferAttribute(attributes.color, first + (steps >> 1)).getStyle()
+    for (const { first, steps, highlight } of userData.paths) {
+      if (pairOnly && !highlight) continue
+      if (pairOnly) ctx.lineWidth = Math.max(2, half * 0.008)
+      ctx.strokeStyle = pairOnly ? color.setHex(highlight).getStyle()
+        : color.fromBufferAttribute(attributes.color, first + (steps >> 1)).getStyle()
       ctx.beginPath()
       ctx.moveTo(...vertex(first))
       const stride = Math.max(1, Math.floor(steps / Math.min(100, half)))
@@ -122,12 +184,13 @@ function frame(now) {
   animation = 0
   if (!model) return
   const running = !paused && !pointer && !document.querySelector('dialog[open]')
-  if (running && previous) yaw += Math.min(now - previous, 100) * 0.000085
+  if (running && previous) yaw -= Math.min(now - previous, 100) * 0.00005
   previous = running ? now : 0
   model.rotation.set(pitch, yaw, model.userData.view.roll)
   model.scale.setScalar(Math.min(1, aspect) * zoom)
   if (renderer) renderer.render(scene, camera)
-  else paint2d(canvas, ctx, model)
+  else paint2d(canvas, ctx, model, isolated)
+  reflect()
   if (running) request()
 }
 
@@ -135,6 +198,8 @@ function resize() {
   const w = host.clientWidth, h = Math.max(1, host.clientHeight)
   const dpr = Math.min(devicePixelRatio, 2, 1920 / Math.max(w, h))
   aspect = w / h
+  water.width = sample.width = Math.min(540, w)
+  water.height = sample.height = Math.max(2, Math.min(176, Math.floor(h / 3)))
   camera.left = -aspect
   camera.right = aspect
   camera.updateProjectionMatrix()
@@ -179,6 +244,7 @@ document.addEventListener('visibilitychange', () => {
 for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('close', request)
 
 export function reset() {
+  isolate(false)
   pitch = model.userData.view.pitch
   yaw = model.userData.view.yaw
   zoom = model.userData.view.zoom
@@ -189,6 +255,7 @@ export function reset() {
 export function display(work) {
   const next = sculpture(T, work, !renderer)
   if (model) {
+    isolate(false)
     scene.remove(model)
     release(model)
   }
@@ -215,15 +282,24 @@ function rotate(x, y) {
   pitch += y
   request()
 }
+let tapping
 host.addEventListener('pointerdown', e => {
   if (!e.isPrimary || e.button !== 0) return
   host.setPointerCapture(e.pointerId)
   pointer = e
+  tapping = true
 })
 host.addEventListener('pointermove', e => {
   if (pointer?.pointerId !== e.pointerId) return
+  if (tapping && Math.hypot(e.clientX - pointer.clientX, e.clientY - pointer.clientY) < 5) return
+  tapping = false
   rotate((e.clientX - pointer.clientX) * 0.009, (e.clientY - pointer.clientY) * 0.009)
   pointer = e
+})
+host.addEventListener('pointerup', e => {
+  if (tapping && pointer?.pointerId === e.pointerId && root.dataset.work === 'hopf') {
+    document.getElementById('threads').click()
+  }
 })
 host.addEventListener('lostpointercapture', () => {
   pointer = null

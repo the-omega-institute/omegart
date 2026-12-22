@@ -14,6 +14,7 @@ function observeFrames() {
     callback.call(window, time);
     if (probe.times.at(-1) !== time) probe.times.push(time);
     const { work, renderer } = document.documentElement.dataset;
+    if (probe.record) probe.pixels = document.querySelector('#stage').toDataURL();
     const key = renderer + '/' + work;
     if (!work || !renderer || key === probe.frame) return;
     // Read WebGL before compositing discards the drawing buffer.
@@ -190,13 +191,16 @@ async function discoveries(page, renderer, name) {
   assert.equal(await page.locator('#count').innerText(), 'Nº 004');
   await click('#prev');
   await frame(page, renderer, 'discover-1');
+  await click('#near');
   await click('#strip a[href="#arc-cell"]');
   await frame(page, renderer, 'arc-cell');
   if (name !== 'phone') await page.reload({ waitUntil: 'networkidle' });
+  await click('#more');
   await click('#favorites');
   await click('#list a[href="#discover-1"]');
   await frame(page, renderer, 'discover-1');
   assert.equal(await readLabel(page, 'discover-1'), first);
+  await click('#more');
   await click('#discover');
   await page.waitForFunction(() => document.documentElement.dataset.work !== 'discover-1');
   const random = new URL(page.url()).hash;
@@ -204,6 +208,7 @@ async function discoveries(page, renderer, name) {
   await frame(page, renderer, random.slice(1));
   if (name === 'phone') {
     // Storage is blocked. The bookmark survived navigation but must not survive reload.
+    await click('#more');
     await click('#favorites');
     await page.locator('#collection[open] #list').waitFor();
     assert.equal(await page.locator('#list a').count(), 0);
@@ -234,10 +239,61 @@ async function loseContext(page) {
   await frame(page, 'canvas', 'discover-999999');
 }
 
+async function exhibition(page, name) {
+  const click = selector => page.locator(selector).click();
+  const settle = () => page.evaluate(() => Promise.all(
+    ['.room', '#scene'].flatMap(s => document.querySelector(s).getAnimations().map(a => a.finished))));
+  const water = page.locator('#water');
+  const stage = page.locator('#stage');
+  const top = await water.boundingBox();
+  assert(top.y < 1);
+  // Compare just the rendered layer. Focus outlines and the room itself
+  // are composited separately and need not rasterize the same after a turn.
+  const pixels = () => page.evaluate(() => window.artProbe.pixels);
+  await page.evaluate(() => {
+    window.artProbe.record = true;
+    document.querySelector('#reset').click();
+  });
+  await page.waitForFunction(() => window.artProbe.pixels);
+  const origin = await pixels();
+  await click('#gravity');
+  if (name === 'phone') assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+  await settle();
+  const bottom = await water.boundingBox();
+  assert(bottom.y > page.viewportSize().height * 0.7);
+  assert((await pixels()) === origin, 'Flip changed the artwork');
+  await page.keyboard.press('g');
+  await settle();
+  assert.deepEqual(await water.boundingBox(), top);
+  assert((await pixels()) === origin, 'Two flips changed the opening view');
+  if (name === 'desktop') await click('#stage');
+  else await stage.tap();
+  await settle();
+  await page.locator('#threads[aria-pressed=true]').waitFor();
+  await page.waitForFunction(before => window.artProbe.pixels !== before, origin);
+  await click('#threads');
+  await settle();
+  await page.waitForFunction(before => window.artProbe.pixels === before, origin);
+  await page.evaluate(() => { window.artProbe.record = false; });
+  await click('#more');
+  await click('#quiet');
+  assert(!await page.locator('#index').isVisible());
+  await page.keyboard.press('Escape');
+  assert(await page.locator('#index').isVisible());
+  await click('#next');
+  await page.locator('html[data-work="arc-cell"]').waitFor();
+  assert(!await page.locator('#threads').isVisible());
+  await click('#prev');
+  await page.locator('html[data-work="hopf"]').waitFor();
+  await settle();
+}
+
 async function orbit(page, touch) {
   const stage = page.locator('#stage');
   const snapshot = () => stage.screenshot();
+  await page.locator('#more').click();
   await page.locator('#reset').click();
+  await page.keyboard.press('Escape');
   const start = await snapshot();
   const { x, y, width, height } = await stage.boundingBox();
   if (touch) {
@@ -255,9 +311,14 @@ async function orbit(page, touch) {
   }
   const rotated = await snapshot();
   assert(!start.equals(rotated), 'Drag did not rotate the paused sculpture');
+  assert.equal(await page.locator('#threads').getAttribute('aria-pressed'), 'false');
+  await page.locator('#more').click();
   await page.locator('#in').click();
+  await page.keyboard.press('Escape');
   assert(!rotated.equals(await snapshot()), 'Zoom had no effect');
+  await page.locator('#more').click();
   await page.locator('#reset').click();
+  await page.keyboard.press('Escape');
   assert(start.equals(await snapshot()), 'Reset did not restore the opening view');
 }
 
@@ -312,6 +373,7 @@ async function visit(page, name, renderer) {
   console.log(name, device, `ready=${ready.toFixed(1)}ms median=${((ms[14] + ms[15]) / 2).toFixed(1)}ms p95=${ms[28].toFixed(1)}ms`);
 
   await page.locator('#pause').click();
+  await exhibition(page, name);
   await orbit(page, name !== 'desktop');
   await checkIdle(page);
   const ids = await tour(page, name, renderer);

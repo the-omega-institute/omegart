@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#080914">
-  <meta name="description" content="Omegart is a living archive of mathematical forms.">
-  <title>Omegart · 数学艺术馆</title>
+  <meta name="theme-color" content="#101419">
+  <meta name="description" content="倒悬海 · Inverted Sea — Omegart 数学艺术馆">
+  <title>倒悬海 · Omegart</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23ff8069' stroke-width='2'%3E%3Cellipse cx='20' cy='20' rx='18' ry='8'/%3E%3Cellipse cx='20' cy='20' rx='18' ry='8' transform='rotate(60 20 20)'/%3E%3Cellipse cx='20' cy='20' rx='18' ry='8' transform='rotate(120 20 20)'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="stylesheet" href="art/gallery.css">
 </head>
@@ -125,8 +125,11 @@ SOFTWARE.
 </symbol>
 </svg>
   <main>
-    <header class="masthead">
-      <a class="brand" href="./">
+    <div class="room" aria-hidden="true"><canvas id="water"></canvas></div>
+    <div class="screen" aria-hidden="true"></div>
+    <div id="scene"><canvas id="stage" tabindex="0" role="img" aria-describedby="gesture"></canvas></div>
+    <header class="mast">
+      <a class="brand" href="#hopf">
         <svg viewBox="-24 -24 48 48" aria-hidden="true">
           <ellipse id="loop" rx="22" ry="9"/>
           <use href="#loop" transform="rotate(20)"/><use href="#loop" transform="rotate(40)"/>
@@ -135,39 +138,55 @@ SOFTWARE.
           <use href="#loop" transform="rotate(140)"/><use href="#loop" transform="rotate(160)"/>
         </svg>Omegart
       </a>
+      <span class="exhibition"><span class="zh">倒悬海</span><span class="en">Inverted Sea</span></span>
       <nav>
         <button id="index" aria-haspopup="dialog"></button>
-        <button id="discover"></button>
-        <button id="favorites" aria-haspopup="dialog"></button>
         <button id="lang">EN</button>
-        <button id="expand"></button>
+        <button id="more" popovertarget="options" aria-label="更多操作"><svg viewBox="0 0 28 24"><path d="M2 9h24M2 16h24"/></svg></button>
       </nav>
     </header>
-    <div class="exhibit">
-      <div id="scene">
-        <canvas id="stage" tabindex="0" role="img" aria-describedby="gesture"></canvas>
-      </div>
-      <div class="caption" aria-live="polite" aria-atomic="true">
-        <div class="serial" id="count"></div>
-        <h1 id="title"></h1>
-        <p id="subtitle"></p>
-        <button id="info" aria-haspopup="dialog"></button>
-      </div>
-      <div class="tools">
-        <button id="save"></button><button id="pause"></button>
-        <div class="zoom">
-          <button id="in"></button><button id="out"></button><button id="reset"></button>
-        </div>
-      </div>
-      <p class="hint"><svg aria-hidden="true"><use href="#icon-orbit"/></svg><span id="gesture"></span></p>
+    <div id="options" popover>
+      <button id="quiet"><svg aria-hidden="true"><use href="#icon-orbit"/></svg><span class="zh">净场</span><span class="en">Clear the room</span></button>
+      <button id="discover"></button><button id="favorites" aria-haspopup="dialog"></button>
+      <button id="expand"></button>
+      <div class="zoom"><button id="out"></button><button id="reset"></button><button id="in"></button></div>
+      <p id="gesture"></p>
     </div>
-    <footer>
+    <div class="caption">
+      <div class="work" aria-live="polite" aria-atomic="true">
+        <div class="meta"><span id="count"></span><span id="subtitle" lang="en"></span></div>
+        <div class="heading"><h1 id="title"></h1><button id="info" aria-haspopup="dialog"></button></div>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="gravity" aria-pressed="true">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="20" stroke-dasharray="1 4.23599"/>
+          <path d="M4 24 a20 20 0 0 1 40 0" />
+          <path d="M1 24h46"/>
+          <ellipse cx="24" cy="24" rx="20" ry="6"/>
+          <circle cx="24" cy="15" r="3.1" fill="currentColor" stroke="none"/>
+        </svg>
+        <span class="zh">翻转重力</span><span class="en">Flip gravity</span>
+      </button>
+      <button id="threads" aria-pressed="false" hidden></button>
+    </div>
+    <div class="travel">
       <button id="prev"></button>
-      <div id="strip"></div>
+      <button id="near" popovertarget="strip"><svg viewBox="0 0 80 30" aria-hidden="true">
+        <path d="M4 12v6M10 11v8M16 10v10M22 9v12M28 8v14M34 7v16M46 7v16M52 8v14M58 9v12M64 10v10M70 11v8M76 12v6"/>
+        <path d="M40 3v24" stroke-width="2"/>
+      </svg></button>
       <button id="next"></button>
-    </footer>
+    </div>
+    <div class="instruments"><button id="pause"></button><button id="save"></button></div>
+    <div id="strip" popover></div>
+    <button id="return" hidden><span class="zh">显示操作</span><span class="en">Show controls</span></button>
     <p role="status" id="notice"></p>
-    <noscript>请启用 JavaScript 查看三维作品。 Enable JavaScript to view the collection.</noscript>
+    <noscript>
+      <img src="art/entwined.webp" alt="《相生》Entwined">
+      <p>启用 JavaScript 可互动观展。 Enable JavaScript to explore the exhibition.</p>
+    </noscript>
   </main>
   <dialog id="collection" aria-labelledby="index-title">
     <header><h2 id="index-title"></h2><button class="close"></button></header>
