@@ -4,10 +4,136 @@ const { sin, cos, PI } = Math
 const tau = 2 * PI
 const phi = (1 + Math.sqrt(5)) / 2
 
-// One indexed line batch per piece. Colour follows the parameter along a
-// filament, so reflections stay attached to the weave when the visitor orbits.
-function threads(T) {
+// Camera-space highlights. A loose thread reflects around its tangent. A dense
+// weave also reflects the studio's long light strips across the surface normal.
+function finishMaterial(T, tint, polish, accent = tint) {
+  const woven = tint !== undefined
+  return new T.ShaderMaterial({
+    lights: true, side: T.DoubleSide, vertexColors: !woven,
+    defines: woven ? { WOVEN: 1 } : {},
+    uniforms: T.UniformsUtils.merge([T.UniformsLib.lights, {
+      base: { value: new T.Color(tint) }, accent: { value: new T.Color(accent) },
+      polish: { value: polish ?? 0 },
+    }]),
+    vertexShader: `
+      attribute vec3 strand;
+      varying vec3 axis, face, pigment;
+      varying vec2 grain;
+      varying float depth;
+      void main() {
+        vec4 p = modelViewMatrix * vec4(position, 1.);
+        gl_Position = projectionMatrix * p;
+        axis = normalMatrix * strand;
+        depth = (modelMatrix * vec4(position, 0.)).z / length(modelMatrix[0].xyz);
+        #ifdef WOVEN
+          face = normalMatrix * normal;
+          grain = uv;
+        #else
+          pigment = color;
+        #endif
+      }`,
+    fragmentShader: `
+      #include <common>
+      #include <lights_pars_begin>
+      uniform vec3 base, accent;
+      uniform float polish;
+      varying vec3 axis, face, pigment;
+      varying vec2 grain;
+      varying float depth;
+      void main() {
+        vec3 t = normalize(axis);
+        vec3 l = vec3(0., 1., 0.), key = vec3(0.), sky = vec3(0.);
+        #if NUM_DIR_LIGHTS > 0
+          l = directionalLights[0].direction;
+          key = directionalLights[0].color;
+        #endif
+        #if NUM_HEMI_LIGHTS > 0
+          sky = hemisphereLights[0].skyColor;
+        #endif
+        vec3 h = normalize(l + vec3(0.,0.,1.));
+        float along = dot(t, h);
+        float silk = exp(-36. * along * along);
+        float nearSide = smoothstep(-.65, .6, depth);
+        #ifdef WOVEN
+          vec3 n = normalize(face);
+          if (n.z < 0.) n = -n;
+          vec3 r = 2. * n.z * n - vec3(0.,0.,1.);
+          float rim = pow(max(0., 1. - n.z), 3.);
+          vec3 dye = mix(base, accent, smoothstep(.12, 1.1, grain.y + .32 * (1. - n.z)));
+          float softbox = dot(r - l, normalize(vec3(1., .34, .14)));
+          float strip = exp(-mix(9., 86., polish) * softbox * softbox)
+                      * smoothstep(-.62, .9, dot(r, l));
+          float band = exp(-62. * pow2(r.y + .39 * r.x + .22));
+          float diffuse = max(0., dot(n, l));
+          float spec = pow(max(0., dot(n, h)), mix(14., 110., polish));
+          vec3 body = dye * (sky * (.025 + .085 * n.y * n.y) + key * (.14 * diffuse + .16 * silk));
+          vec3 glint = dye * key * (.95 * strip + .15 * silk);
+          glint += sky * mix(dye, vec3(1.), .19) * (.64 * band + .93 * rim);
+          glint += key * (.65 * spec + .44 * pow4(strip) * polish);
+          // Gradually average the fine fluting once strands are subpixel.
+          float row = grain.x * mix(.22, .46, polish);
+          float fine = 1. - smoothstep(.25, .84, fwidth(row));
+          float groove = cos(PI2 * row);
+          float edge = 1. - smoothstep(.0, 1.4, grain.x);
+          float rib = pow(.5 + .5 * cos(row * 1.34), 16.);
+          vec3 light = body + glint * (.64 + .36 * polish);
+          light *= 1. + fine * (.39 * groove + .21 * cos(row * 2.71)) + .14 * sin(row * 1.53);
+          light += (.83 * edge + .45 * rib + fine * .41 * pow(max(groove, 0.), 6.)) * (glint + .24 * key * sqrt(dye));
+          light *= mix(.17, 1.35, nearSide);
+        #else
+          vec3 light = pigment * (.22 * sky + key * (.18 + .54 * silk));
+          light += sqrt(pigment) * key * .32 * pow4(silk);
+          light *= mix(.22, 1.65, nearSide);
+        #endif
+        gl_FragColor = vec4(light / (1. + .48 * light), 1.);
+        #include <colorspace_fragment>
+      }`,
+  })
+}
+
+// Build an indexed strip from adjacent parameter curves. Keep the original
+// samples for the Canvas projection and accessible low-cost previews.
+function cloth(T, positions, axes, rows, steps, tint, polish, accent, join) {
+  const geometry = new T.BufferGeometry()
+  const uv = [], faces = []
+  const stride = steps + 1
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i <= steps; i++) {
+      uv.push(Math.min(j, rows - 1 - j), j / (rows - 1))
+      if (i && j) {
+        const k = j * stride + i
+        faces.push(k - stride - 1, k - stride, k, k, k - 1, k - stride - 1)
+      }
+    }
+  }
+  geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
+  geometry.setAttribute('strand', new T.Float32BufferAttribute(axes, 3))
+  geometry.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+  geometry.setIndex(faces)
+  geometry.computeVertexNormals()
+  // Join the two one-sided estimates at a chart boundary. A Möbius seam
+  // reverses the order of the rows and the surface normal, but not the tangent.
+  const a = new T.Vector3(), b = new T.Vector3()
+  function weld(i, j, sign = 1) {
+    for (const key of ['normal', 'strand']) {
+      const attr = geometry.attributes[key], direction = key === 'normal' ? sign : 1
+      a.fromBufferAttribute(attr, i).addScaledVector(b.fromBufferAttribute(attr, j), direction).normalize()
+      attr.setXYZ(i, a.x, a.y, a.z)
+      attr.setXYZ(j, direction * a.x, direction * a.y, direction * a.z)
+    }
+  }
+  if (join === 'poles') {
+    for (let i = 0; i <= steps; i++) weld(i, (rows - 1) * stride + i)
+  } else {
+    const reverse = join === 'reverse'
+    for (let j = 0; j < rows; j++) weld(j * stride, (reverse ? rows - 1 - j : j) * stride + steps, reverse ? -1 : 1)
+  }
+  return new T.Mesh(geometry, finishMaterial(T, tint, polish, accent))
+}
+
+function threads(T, group, projection) {
   const positions = [], colours = [], indices = [], paths = []
+  const axes = [], previous = new T.Vector3(), tangent = new T.Vector3()
   const ink = new T.Color()
   function trace(steps, sample, colour, intensity = () => 1) {
     const first = positions.length / 3
@@ -18,8 +144,20 @@ function threads(T) {
       positions.push(p.x, p.y, p.z)
       ink.set(colour).multiplyScalar(intensity(t))
       colours.push(ink.r, ink.g, ink.b)
-      if (i) indices.push(first + i - 1, first + i)
     }
+    if (projection) return
+    for (let i = first; i <= first + steps; i++) {
+      previous.fromArray(positions, 3 * Math.max(first, i - 1))
+      tangent.fromArray(positions, 3 * Math.min(i + 1, first + steps)).sub(previous).normalize()
+      axes.push(tangent.x, tangent.y, tangent.z)
+      if (i > first) indices.push(i - 1, i)
+    }
+  }
+  trace.weave = (rows, tint, polish, accent, join) => {
+    if (projection) return
+    const { first, steps } = paths.at(-rows)
+    indices.length -= 2 * rows * steps
+    group.add(cloth(T, positions.slice(first * 3), axes.slice(first * 3), rows, steps, tint, polish, accent, join))
   }
   function finish() {
     const geometry = new T.BufferGeometry()
@@ -27,7 +165,8 @@ function threads(T) {
     geometry.setAttribute('color', new T.Float32BufferAttribute(colours, 3))
     geometry.setIndex(indices)
     geometry.userData.paths = paths
-    return new T.LineSegments(geometry, new T.LineBasicMaterial({ vertexColors: true, toneMapped: false }))
+    if (!projection) geometry.setAttribute('strand', new T.Float32BufferAttribute(axes, 3))
+    return new T.LineSegments(geometry, projection ? new T.LineBasicMaterial() : finishMaterial(T))
   }
   return { trace, finish }
 }
@@ -54,6 +193,7 @@ function hopf(T, trace) {
       trace(192, t => circle(t * tau, latitude, longitude), colour,
         t => gain * (0.21 + 1.2 * cos(t * tau + offset * 1.2 + k) ** 4))
     }
+    trace.weave(91, [0xadc4ff, 0xfe300b, 0xffebce][k], k === 1 ? .78 : 1)
   }
   trace(160, t => circle(t * tau, PI / 2, 0), 0xffad83)
   trace(160, t => {
@@ -126,6 +266,7 @@ function klein(T, trace) {
     trace(320, t => surface(2 * tau * t, v), i % 20 ? (i < 60 ? 0x6dfbff : 0xf2acff) : 0xffdea9,
       t => 0.08 + 1.21 * sin(2 * tau * t + 2 * v) ** 4)
   }
+  trace.weave(119, 0x26cad2, .64, 0xa86cea)
   for (let i = 0; i < 32; i++) {
     const u = tau * i / 32
     trace(128, t => surface(u, t * tau), i % 4 ? 0x6f94be : 0xff9f88,
@@ -142,11 +283,12 @@ function goldenBreath(T, trace) {
     const r = 1 + 0.16 * (h ** 3 * sin(3 * u - phase) + y * h * cos(phi * phase))
     return new T.Vector3(h * cos(u), y, h * sin(u)).multiplyScalar(r)
   }
-  for (let i = 0; i < 168; i++) {
+  for (let i = 0; i <= 168; i++) {
     const u = tau * i / 168
     trace(144, t => breath(t * PI, u + t * tau / phi), i % 7 ? 0xffae28 : 0xffffce,
       t => 0.14 + 1.6 * cos(PI * t + 1.5 * u) ** 4)
   }
+  trace.weave(169, 0xff9b19, .94, undefined, 'poles')
   for (let i = 1; i < 18; i++) {
     trace(168, t => breath(i * PI / 18, t * tau), 0xff7541, t => 0.4 + 0.33 * sin(t * tau * 3 - phase))
   }
@@ -174,9 +316,9 @@ function goldenBreath(T, trace) {
 
 const pieces = { hopf, 'arc-cell': arcCell, klein, 'golden-breath': goldenBreath }
 
-export function sculpture(THREE, { id, draw }) {
+export function sculpture(THREE, { id, draw }, projection = false) {
   const group = new THREE.Group()
-  const lines = threads(THREE)
+  const lines = threads(THREE, group, projection)
   if (draw) draw(THREE, group, lines.trace)
   else if (Object.hasOwn(pieces, id)) pieces[id](THREE, lines.trace, group)
   else live(THREE, group, lines.trace, id)
