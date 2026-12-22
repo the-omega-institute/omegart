@@ -6,7 +6,51 @@ import { address, discovery, exhibition } from '../../static/art/discover.js'
 import { sculpture } from '../../static/art/geometry.js'
 
 const vector = (attribute, i) => new THREE.Vector3().fromBufferAttribute(attribute, i)
-const lines = group => group.children.find(part => part.isLineSegments && part.geometry.userData.paths).geometry
+const mainLines = group => group.children.find(part => part.isLineSegments && part.geometry.userData.paths)
+const lines = group => mainLines(group).geometry
+
+function dispose(group) {
+  for (const part of group.children) {
+    part.geometry.dispose()
+    part.material.dispose()
+    // The occluded pass uses its parent's geometry.
+    for (const pass of part.children) pass.material.dispose()
+  }
+}
+
+function drawnPaths(group, id) {
+  const batch = mainLines(group)
+  assert(batch, 'missing parameter lines')
+  const { index, drawRange, userData: { paths }, attributes: { position, strand, fibre } } = batch.geometry
+  assert(index && paths.length, 'expected indexed parameter lines')
+  if (id === 'hopf') assert.equal(paths.length, 275, '273 main fibres and two reference circles')
+  const expected = paths.reduce((sum, path) => sum + path.steps, 0)
+  assert.equal(position.count, expected + paths.length, 'unaccounted path samples')
+  const count = Math.min(index.count - drawRange.start, drawRange.count)
+  assert.equal(count, 2 * expected, `${id}: drawing ${count / 2} of ${expected} segments`)
+  assert(batch.visible && batch.material.visible, 'hidden parameter lines')
+  for (const pass of batch.children) assert(pass.geometry === batch.geometry, 'different back fibres')
+
+  // A duplicate or cross-path connection can hide a missing segment at the same count.
+  const drawn = new Uint8Array(position.count)
+  for (let i = drawRange.start; i < drawRange.start + count; i += 2) {
+    const a = index.getX(i), b = index.getX(i + 1)
+    assert.equal(Math.abs(a - b), 1, 'segment skipped a sample')
+    drawn[Math.min(a, b)] = 1
+  }
+  for (const { first, steps } of paths) {
+    assert(steps > 0 && first + steps < position.count)
+    for (let i = first; i < first + steps; i++) {
+      if (!drawn[i]) assert.fail(`missing segment from sample ${i} to ${i + 1}`)
+      drawn[i] = 0
+    }
+  }
+  assert.equal(strand?.itemSize, 3, 'expected a tangent vector per sample')
+  assert.equal(strand.count, position.count)
+  assert.equal(fibre?.itemSize, 1, 'expected a fibre brightness scalar per sample')
+  assert.equal(fibre.count, position.count)
+  assert(fibre.array.every(value => value > 0), 'unlit fibre sample')
+}
 
 test('Entwined isolates the same two closed fibres in both renderers', () => {
   const samples = [false, true].map(projection => {
@@ -19,32 +63,42 @@ test('Entwined isolates the same two closed fibres in both renderers', () => {
       return position.array.slice(first * 3, (first + steps) * 3)
     })
     assert.notDeepEqual(circles[0], circles[1])
+    dispose(group)
     return circles
   })
   assert.deepEqual(samples[0], samples[1])
 })
 
 function shore(group) {
-  const { attributes: { position, color }, userData: { paths } } = lines(group)
+  const { attributes: { position, color, strand, fibre }, userData: { paths } } = lines(group)
   assert.equal(paths.length, 169)
   const broken = []
   paths.forEach(({ first, steps }, i) => {
     const next = paths.at(-1 - i).first
     assert(vector(position, first + steps).distanceTo(vector(position, next)) < 1e-6, `strand ${i}`)
     if (vector(color, first + steps).distanceTo(vector(color, next)) > 1e-6) broken.push(i)
+    const tangent = vector(strand, first + steps)
+    assert(tangent.distanceTo(vector(strand, next)) < 1e-6, `tangent break at strand ${i}`)
+    const through = vector(position, next + 1).sub(vector(position, first + steps - 1)).normalize()
+    assert(tangent.dot(through) > 0.999, `tangent off the curve at strand ${i}`)
+    assert.equal(fibre.getX(first + steps), fibre.getX(next), `brightness break at strand ${i}`)
   })
   assert.equal(broken.length, 0, `colour breaks at ${broken.length} seams, including ${broken.slice(0, 3)}`)
   assert(vector(color, paths[32].first).z > 0.5, 'retain the pearl highlight')
-  // Check the illuminated surface too. Its two ends meet with reversed
-  // orientation, but the highlight and the grooves continue along the strip.
-  const surface = group.children.find(part => part.isMesh).geometry.attributes
+  // The depth mesh may sample fewer rows, but its ends follow the same reversed seam.
+  const mask = group.children.find(part => part.isMesh)
+  assert(mask.visible && mask.material.depthWrite && !mask.material.colorWrite, 'expected depth-only strip')
+  const { index, attributes: { position: surface } } = mask.geometry
   const stride = paths[0].steps + 1
-  for (let i = 0; i < surface.position.count; i += stride) {
-    const j = surface.position.count - 1 - i
-    assert(vector(surface.position, i).distanceTo(vector(surface.position, j)) < 1e-6)
-    assert(vector(surface.normal, i).dot(vector(surface.normal, j)) < -0.999)
-    assert(vector(surface.strand, i).dot(vector(surface.strand, j)) > 0.999)
-    assert.equal(surface.uv.getX(i), surface.uv.getX(j))
+  const rows = surface.count / stride
+  assert(Number.isInteger(rows) && rows > 1)
+  const used = new Set(index.array)
+  for (let row = 0; row < rows; row++) {
+    const i = row * stride, j = surface.count - 1 - i
+    assert(used.has(i) && used.has(j), `unconnected depth seam at row ${row}`)
+    assert(vector(surface, i).distanceTo(vector(surface, j)) < 1e-6)
+    const path = paths[row * (paths.length - 1) / (rows - 1)]
+    assert(vector(surface, i).distanceTo(vector(position, path.first)) < 1e-6)
   }
 }
 
@@ -118,17 +172,17 @@ for (const work of [...works, ...samples]) {
   const box = new THREE.Box3().setFromObject(group, true)
   const size = box.getSize(new THREE.Vector3())
   for (const axis of size.toArray()) assert(axis > 0 && axis <= 2.00001, work.id)
+  await test(`${work.id} draws every parameter segment`, () => drawnPaths(group, work.id))
   if (work.id === 'form-mobius') await test('reversed shore seams', () => shore(group))
   if (work.id === 'studio') await test('eight joined turns', () => stroke(group))
   if (work.id === 'research') await test('twenty crystal facets', () => facets(group))
-  for (const { geometry, material } of group.children) {
+  for (const { geometry } of group.children) {
     for (const attribute of Object.values(geometry.attributes)) {
       assert(attribute.array.every(Number.isFinite), work.id)
     }
     if (geometry.index) assert(geometry.index.array.every(i => i < geometry.attributes.position.count), work.id)
-    geometry.dispose()
-    material.dispose()
   }
+  dispose(group)
 }
 console.log('Checked 999999 distinct parameter addresses and', works.length + samples.length, 'sculptures')
 

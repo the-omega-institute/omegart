@@ -114,22 +114,26 @@ async function tour(page, name, renderer) {
 
 // Run inside the page. Reset schedules a real, paused render. Read only the
 // artwork, before Chromium discards the WebGL buffer at the end of the frame.
-async function sampleLighting(canvas) {
+async function sampleLighting(canvas, checkThreads) {
   const { Scene } = await import('./three/three.module.min.js');
   const { width, height } = canvas;
   const ctx = new OffscreenCanvas(width, height).getContext('2d', { willReadFrequently: true });
   ctx.fillStyle = getComputedStyle(document.documentElement).backgroundColor;
   const levels = new Map();
+  const lines = new Map();
   const before = Scene.prototype.onBeforeRender;
   let dark, count;
   Scene.prototype.onBeforeRender = function (...args) {
     before.apply(this, args);
     count = 0;
-    this.traverse(light => {
-      if (!light.isLight) return;
-      if (!levels.has(light)) levels.set(light, light.intensity);
-      light.intensity = dark ? 0 : levels.get(light);
-      count++;
+    this.traverse(part => {
+      if (part.isLight) {
+        if (!levels.has(part)) levels.set(part, part.intensity);
+        part.intensity = dark ? 0 : levels.get(part);
+        count++;
+      }
+      if (checkThreads && part.isLineSegments && part.geometry.userData.paths && !lines.has(part))
+        lines.set(part, part.visible);
     });
   };
   async function capture(off) {
@@ -143,18 +147,42 @@ async function sampleLighting(canvas) {
     ctx.drawImage(canvas, 0, 0);
     return ctx.getImageData(0, 0, width, height).data;
   }
-  try {
-    const lit = await capture(false);
-    const off = await capture(true);
-    const restored = await capture(false);
-    let changed = 0, drift = 0;
+  function compare(lit, off, restored, background) {
+    let changed = 0, drift = 0, visible = 0, gone = 0;
+    const foreground = (pixels, i) => Math.abs(pixels[i] - background[0]) > 16 ||
+      Math.abs(pixels[i + 1] - background[1]) > 16 || Math.abs(pixels[i + 2] - background[2]) > 16;
     for (let i = 0; i < lit.length; i += 4) {
       // Use the same contrast floor as the nonblank frame check.
       if (Math.abs(lit[i] - off[i]) > 16 || Math.abs(lit[i + 1] - off[i + 1]) > 16 ||
           Math.abs(lit[i + 2] - off[i + 2]) > 16) changed++;
       if (lit[i] !== restored[i] || lit[i + 1] !== restored[i + 1] || lit[i + 2] !== restored[i + 2]) drift++;
+      if (background && foreground(lit, i)) {
+        visible++;
+        if (!foreground(off, i)) gone++;
+      }
     }
-    return { changed, drift };
+    return { changed, drift, visible, gone };
+  }
+  try {
+    const lit = await capture(false);
+    const off = await capture(true);
+    const restored = await capture(false);
+    const lighting = compare(lit, off, restored);
+    if (checkThreads) {
+      // Keep both lights on. Hiding only the auxiliary circles also changes
+      // pixels, so measure how much of the visible sculpture disappears.
+      ctx.fillRect(0, 0, 1, 1);
+      const background = ctx.getImageData(0, 0, 1, 1).data;
+      for (const part of lines.keys()) part.visible = false;
+      let hidden;
+      try {
+        hidden = await capture(false);
+      } finally {
+        for (const [part, visible] of lines) part.visible = visible;
+      }
+      lighting.threads = compare(restored, hidden, await capture(false), background);
+    }
+    return lighting;
   } finally {
     for (const [light, intensity] of levels) light.intensity = intensity;
     Scene.prototype.onBeforeRender = before;
@@ -170,9 +198,13 @@ async function lighting(page, ids) {
   for (const id of [...permanent, 'discover-1', 'discover-2', 'discover-3', 'discover-4']) {
     await page.goto(new URL('#' + id, page.url()).href);
     await frame(page, 'webgl', id);
-    const { changed, drift } = await page.locator('#stage').evaluate(sampleLighting);
+    const { changed, drift, threads } = await page.locator('#stage').evaluate(sampleLighting, id === 'hopf');
     console.log('Lighting', id, `changed=${changed}px restoreDiff=${drift}px`);
     if (!changed || drift) failures.push(id);
+    if (id === 'hopf') {
+      console.log('Threads', id, `gone=${threads.gone}/${threads.visible}px restoreDiff=${threads.drift}px`);
+      if (threads.gone <= threads.visible / 2 || threads.drift) failures.push('hopf threads');
+    }
   }
   return failures;
 }
@@ -380,7 +412,7 @@ async function visit(page, name, renderer) {
   await discoveries(page, renderer, name);
   const failures = renderer === 'webgl' ? await lighting(page, ids) : [];
   if (name === 'desktop') await loseContext(page);
-  assert.equal(failures.length, 0, `Lighting or restoration failed for ${failures.join(', ')}`);
+  assert.equal(failures.length, 0, `Lighting, thread visibility or restoration failed for ${failures.join(', ')}`);
 }
 
 for (const [name, width, height, mode] of [
