@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { chromium } from 'playwright-chromium';
+import { works } from '../../static/art/catalog.js';
 
 const [, , url, shots] = process.argv;
 assert(/^https?:\/\//.test(url), 'Expected a gallery URL');
@@ -36,15 +37,15 @@ function observeFrames() {
   });
 }
 
-const permanent = [
-  'hopf', 'arc-cell', 'klein', 'golden-breath', 'direction', 'research', 'books', 'studio',
-  'verification', 'outreach', 'publication', 'review', 'form-mobius', 'form-plane',
-  'form-klein', 'form-hopf', 'pascal-sail', 'fibonacci-bloom', 'chebyshev-weave',
-];
-function numberOf(id) {
-  if (id.startsWith('discover-')) return String(1000000 + Number(id.slice(9)));
-  assert(permanent.includes(id), id);
-  return String(permanent.indexOf(id) + 1).padStart(3, '0');
+const permanent = new Map(works.map(w => [w.id, w.code]));
+function codeOf(id) {
+  if (id.startsWith('discover-')) {
+    const i = Number(id.slice(9)) - 1;
+    const rank = (134400 + Math.floor(i / 4) * 154337) % 250000;
+    return ['TORUSKNOT', 'RULED', 'SHELL', 'ENNEPER'][i % 4] + '-' + String(rank + 1).padStart(6, '0');
+  }
+  assert(permanent.has(id), id);
+  return permanent.get(id);
 }
 
 async function frame(page, renderer, id) {
@@ -54,8 +55,8 @@ async function frame(page, renderer, id) {
   } catch (e) {
     throw Error(`No nonblank ${renderer} frame for ${id}: ${e.message}`);
   }
-  assert.equal(new URL(page.url()).hash, '#' + numberOf(id));
-  assert.equal(await page.locator('#count').innerText(), 'Nº ' + numberOf(id));
+  assert.equal(new URL(page.url()).hash, '#' + codeOf(id));
+  assert.equal(await page.locator('#count').innerText(), 'Nº ' + codeOf(id));
 }
 
 async function readLabel(page, id) {
@@ -69,7 +70,7 @@ async function readLabel(page, id) {
     return value;
   };
   const structure = await text('#structure');
-  assert.equal(await text('#number'), 'Nº ' + numberOf(id));
+  assert.equal(await text('#number'), 'Nº ' + codeOf(id));
   await text('#description');
   await page.keyboard.press('Escape');
   await label.waitFor({ state: 'hidden' });
@@ -87,13 +88,13 @@ async function tour(page, name, renderer) {
   await click('#index');
   const links = page.locator('#collection[open] #list a');
   const numbers = () => links.evaluateAll(items => items.map(a => a.hash.slice(1)));
-  assert.deepEqual(await numbers(), ids.slice(0, 24).map(numberOf));
+  assert.deepEqual(await numbers(), ids.slice(0, 24).map(codeOf));
   await click('#forward');
-  assert.deepEqual((await numbers()).slice(0, 4), ids.slice(24).map(numberOf));
+  assert.deepEqual((await numbers()).slice(0, 4), ids.slice(24).map(codeOf));
   await click('#back');
-  assert.equal(await links.first().getAttribute('href'), '#001');
+  assert.equal(await links.first().getAttribute('href'), '#HOPF-000001');
   await click('#forward');
-  await click('#list a[href="#016"]');
+  await click('#list a[href="#HOPF-000002"]');
   await frame(page, renderer, 'form-hopf');
   await click('#prev');
   await frame(page, renderer, 'discover-9');
@@ -123,7 +124,7 @@ async function tour(page, name, renderer) {
     await click('#index');
     if (id === 'hopf') await click('#back');
     if (id === 'form-plane') await click('#forward');
-    await click('#list a[href="#' + numberOf(id) + '"]');
+    await click('#list a[href="#' + codeOf(id) + '"]');
     await frame(page, renderer, id);
     await readLabel(page, id);
   }
@@ -211,8 +212,8 @@ async function lighting(page) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await checkIdle(page, false);
   const failures = [];
-  for (const id of [...permanent, 'discover-1', 'discover-2', 'discover-3', 'discover-4']) {
-    await page.goto(new URL('#' + id, page.url()).href);
+  for (const id of [...permanent.keys(), 'discover-1', 'discover-2', 'discover-3', 'discover-4']) {
+    await page.goto(new URL('#' + codeOf(id), page.url()).href);
     await frame(page, 'webgl', id);
     const { changed, drift, threads } = await page.locator('#stage').evaluate(sampleLighting, id === 'hopf');
     console.log('Lighting', id, `changed=${changed}px restoreDiff=${drift}px`);
@@ -233,7 +234,7 @@ async function catalogue(page, renderer, name) {
   assert(await field.evaluate(el => el.validity.customError));
   for (const id of ['pascal-sail', 'fibonacci-bloom', 'chebyshev-weave', 'discover-9', 'discover-999999']) {
     if (id !== 'pascal-sail') await page.locator('#index').click();
-    await field.fill(numberOf(id));
+    await field.fill(codeOf(id).toLowerCase());
     await page.locator('#locate').click();
     await frame(page, renderer, id);
     if (id.startsWith('discover-')) continue;
@@ -249,24 +250,24 @@ async function catalogue(page, renderer, name) {
   }
   if (name !== 'desktop') return;
   await page.evaluate(() => localStorage.setItem('omegart', JSON.stringify({
-    last: 'discover-9', ids: ['klein', 'discover-9'],
+    last: 'TORUSKNOT-193075', ids: ['KLEIN-000001', 'TORUSKNOT-193075'],
   })));
   await page.reload({ waitUntil: 'networkidle' });
   await frame(page, renderer, 'discover-999999');
   await page.locator('#index').click();
-  assert.equal(await field.inputValue(), '1000009');
+  assert.equal(await field.inputValue(), 'TORUSKNOT-193075');
   await page.keyboard.press('Escape');
   await page.locator('#more').click();
   await page.locator('#favorites').click();
-  assert.deepEqual(await page.locator('#list a').evaluateAll(items => items.map(a => a.hash)), ['#1000009', '#003']);
-  await page.locator('#list a[href="#003"]').click();
+  assert.deepEqual(await page.locator('#list a').evaluateAll(items => items.map(a => a.hash)), ['#TORUSKNOT-193075', '#KLEIN-000001']);
+  await page.locator('#list a[href="#KLEIN-000001"]').click();
   await frame(page, renderer, 'klein');
 }
 
 async function discoveries(page, renderer, name) {
   const click = selector => page.locator(selector).click();
   await click('#index');
-  await page.locator('#position').fill('1000001');
+  await page.locator('#position').fill('TORUSKNOT-134401');
   await click('#locate');
   await frame(page, renderer, 'discover-1');
   const first = await readLabel(page, 'discover-1');
@@ -274,16 +275,15 @@ async function discoveries(page, renderer, name) {
   await page.locator('#save[aria-pressed=true]').waitFor();
   await click('#next');
   await frame(page, renderer, 'klein');
-  assert.equal(await page.locator('#count').innerText(), 'Nº 003');
   await click('#prev');
   await frame(page, renderer, 'discover-1');
   await click('#near');
-  await click('#strip a[href="#002"]');
+  await click('#strip a[href="#SPHERICAL-000001"]');
   await frame(page, renderer, 'arc-cell');
   if (name !== 'phone') await page.reload({ waitUntil: 'networkidle' });
   await click('#more');
   await click('#favorites');
-  await click('#list a[href="#1000001"]');
+  await click('#list a[href="#TORUSKNOT-134401"]');
   await frame(page, renderer, 'discover-1');
   assert.equal(await readLabel(page, 'discover-1'), first);
   await click('#more');
@@ -301,7 +301,7 @@ async function discoveries(page, renderer, name) {
     await page.keyboard.press('Escape');
   }
   for (const n of [2, 3, 4]) {
-    await page.goto(new URL('#discover-' + n, page.url()).href);
+    await page.goto(new URL('#' + codeOf('discover-' + n), page.url()).href);
     await frame(page, renderer, 'discover-' + n);
     assert.notEqual(await readLabel(page, 'discover-' + n), first);
   }
@@ -317,7 +317,7 @@ async function loseContext(page) {
     await page.locator('#next').click();
     await frame(page, 'canvas', id);
   }
-  await page.goto(new URL('#discover-999999', page.url()).href);
+  await page.goto(new URL('#SHELL-230064', page.url()).href);
   await frame(page, 'canvas', 'discover-999999');
   await page.locator('#next').click();
   await frame(page, 'canvas', 'hopf');
@@ -442,7 +442,7 @@ async function autoTour(browser, name, viewport, errors) {
   const at = async (id, running) => {
     assert.deepEqual(await page.evaluate(() => ({
       work: document.documentElement.dataset.work, hash: location.hash, tour: document.querySelector('#tour').ariaPressed,
-    })), { work: id, hash: '#' + numberOf(id), tour: String(running) });
+    })), { work: id, hash: '#' + codeOf(id), tour: String(running) });
   };
   const manual = async id => {
     await page.locator(`html[data-work="${id}"]`).waitFor();
@@ -461,7 +461,7 @@ async function autoTour(browser, name, viewport, errors) {
 
   await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
   await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'));
-  await page.goto(new URL('#001', url).href, { waitUntil: 'networkidle' });
+  await page.goto(new URL('#HOPF-000001', url).href, { waitUntil: 'networkidle' });
   await manual('hopf');
   assert.equal(await button.innerText(), '自动巡展');
   assert.equal(await button.getAttribute('aria-keyshortcuts'), 'A');
@@ -489,12 +489,12 @@ async function autoTour(browser, name, viewport, errors) {
   await click('#save');
   await advance('discover-1', 'klein');
   await click('#index');
-  await page.locator('#position').fill('1999999');
+  await page.locator('#position').fill('SHELL-230064');
   await click('#locate');
   await manual('discover-999999');
   await toggle();
   await advance('discover-999999', 'hopf');
-  await page.goto(new URL('#1999999', page.url()).href, { waitUntil: 'networkidle' });
+  await page.goto(new URL('#SHELL-230064', page.url()).href, { waitUntil: 'networkidle' });
   await manual('discover-999999');
 
   // Dialog and popover toggle events arrive asynchronously, after the click.
@@ -533,7 +533,7 @@ async function autoTour(browser, name, viewport, errors) {
   await advance('klein', 'golden-breath');
   await click('#more');
   await click('#favorites');
-  await click('#list a[href="#1000001"]');
+  await click('#list a[href="#TORUSKNOT-134401"]');
   await manual('discover-1');
   await toggle();
   await click('#next');
@@ -543,7 +543,7 @@ async function autoTour(browser, name, viewport, errors) {
   await manual('discover-1');
   await toggle();
   await click('#near');
-  await click('#strip a[href="#002"]');
+  await click('#strip a[href="#SPHERICAL-000001"]');
   await manual('arc-cell');
   await toggle();
   const stage = page.locator('#stage');
@@ -574,7 +574,7 @@ async function visit(page, name, renderer) {
       }
     });
   }
-  await page.goto(reduced ? new URL('#discover-1bad', url).href : url, { waitUntil: 'networkidle' });
+  await page.goto(reduced ? new URL('#017', url).href : url, { waitUntil: 'networkidle' });
   await frame(page, renderer, 'hopf');
   const ready = await page.evaluate(() => window.artProbe.ready);
   assert(ready < 5000, `First nonblank Hopf frame took ${ready} ms`);

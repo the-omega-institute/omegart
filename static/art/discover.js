@@ -143,59 +143,71 @@ function saddle(k, a, b, c) {
   }
 }
 
-const families = [knot, loom, shell, saddle]
+// These four lanes preserve the original discover-N walk and camera selection.
+// Each structure owns its codes regardless of where a work appears on the walk.
+const families = [
+  { base: 'TORUSKNOT', draw: knot },
+  { base: 'RULED', draw: loom },
+  { base: 'SHELL', draw: shell },
+  { base: 'ENNEPER', draw: saddle },
+]
+const variants = 250000
+const offset = 134400
+const limit = 999999
+const structureCode = /^([A-Z]+)-(\d{6})$/
 
 export function address(n) {
-  if (!Number.isInteger(n) || n < 1 || n > 999999) throw new RangeError('Expected an integer from 1 to 999999')
+  if (!Number.isInteger(n) || n < 1 || n > limit) throw new RangeError('Expected an integer from 1 to 999999')
   const index = Math.floor((n - 1) / 4)
   // Coprime stride permutes all 250000 tuples of sizes 10 × 25 × 25 × 40.
-  // Keep this order stable so saved discover-N links replay the same work.
-  return { familyIndex: (n - 1) % 4, rank: (134400 + index * 154337) % 250000, index }
+  return { familyIndex: (n - 1) % 4, rank: (offset + index * 154337) % variants, index }
 }
-
-// Named works use 1–999999, independently of their order.
-const parameterBase = 1000000
 
 export function discovery(n) {
   const { familyIndex, rank } = address(n)
-  const family = families[familyIndex]
-  const work = family(rank % 10, Math.floor(rank / 10) % 25, Math.floor(rank / 250) % 25, Math.floor(rank / 6250))
-  return { id: `discover-${n}`, number: parameterBase + n, familyIndex, ...work }
+  const { base, draw } = families[familyIndex]
+  const work = draw(rank % 10, Math.floor(rank / 10) % 25, Math.floor(rank / 250) % 25, Math.floor(rank / 6250))
+  const code = base + '-' + String(rank + 1).padStart(6, '0')
+  return { id: `discover-${n}`, code, familyIndex, ...work }
 }
 
-// Only the opening sequence is materialized. The rest is indexed arithmetically.
+// Keep catalogue order separate from identity. Only the named works need a map.
 export function exhibition(works) {
-  const intro = []
   const slots = new Map()
-  function append(work) {
-    intro.push(work)
-    slots.set(work.id, intro.length)
-    slots.set(work.number, intro.length)
-  }
-  for (const [i, work] of works.entries()) {
-    const { id, number } = work
+  const ids = new Set()
+  for (const [i, { id, code }] of works.entries()) {
+    const match = typeof code === 'string' && structureCode.exec(code)
     if (typeof id !== 'string' || !/^[a-z][a-z0-9-]*$/.test(id) || id.startsWith('discover-') ||
-        !Number.isInteger(number) || number < 1 || number >= parameterBase || slots.has(id) || slots.has(number)) {
-      throw new RangeError(`Invalid or duplicate catalogue entry: ${id} (${number})`)
+        !match || match[2] === '000000' || families.some(f => f.base === match[1]) ||
+        slots.has(code) || ids.has(id)) {
+      throw new RangeError(`Invalid or duplicate catalogue entry: ${id} (${code})`)
     }
-    append(work)
-    if (i % 2) append(discovery((i + 1) / 2))
+    ids.add(id)
+    slots.set(code, i + 1 + Math.floor(i / 2))
   }
 
-  // Local bookmarks and old links use the slug. New links use the wall number.
+  // After every pair of named works, show one variation. Then continue the series.
+  const pairs = Math.floor(works.length / 2)
+  function at(i) {
+    if (i > works.length + pairs) return discovery(i - works.length)
+    return i % 3 === 0 ? discovery(i / 3) : works[i - 1 - Math.floor(i / 3)]
+  }
+
   function position(key) {
     if (typeof key !== 'string') return 0
-    let number
-    if (/^discover-[1-9]\d{0,5}$/.test(key)) number = parameterBase + Number(key.slice(9))
-    else if (/^\d{1,7}$/.test(key)) number = Number(key)
-    else return slots.get(key) || 0
-    if (slots.has(number)) return slots.get(number)
-    const n = number - parameterBase
-    return n >= 1 && n <= 999999 ? works.length + n : 0
+    const code = key.toUpperCase()
+    if (slots.has(code)) return slots.get(code)
+    const match = structureCode.exec(code)
+    if (!match) return 0
+    const lane = families.findIndex(f => f.base === match[1])
+    const rank = Number(match[2]) - 1
+    if (lane < 0 || rank < 0 || rank >= variants) return 0
+    // Undo the walk's permutation: 154337 × 168273 ≡ 1 (mod 250000).
+    const index = ((rank - offset + variants) * 168273) % variants
+    const n = 4 * index + lane + 1
+    if (n > limit) return 0
+    return n <= pairs ? 3 * n : works.length + n
   }
 
-  function at(i) {
-    return intro[i - 1] || discovery(i - works.length)
-  }
-  return { size: works.length + 999999, at, position }
+  return { size: works.length + limit, at, position }
 }
