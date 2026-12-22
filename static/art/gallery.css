@@ -104,7 +104,7 @@ main { height: 100dvh; isolation: isolate; min-height: 320px; position: relative
   display: flex;
   align-items: center;
 }
-.mast, .travel, .controls, .caption, .instruments {
+.mast, .travel, .controls, .caption, .instruments, #tour {
   position: absolute;
   text-shadow: 0 1px 12px #000;
   filter: drop-shadow(0px 1px 4px #060a1080);
@@ -118,7 +118,7 @@ nav { margin-left: auto; gap: clamp(18px, 1.8vw, 36px); font-size: 14px; }
 #more svg { width: 26px; }
 #lang { font-size: 14px; font-weight: 480; }
 #index svg { width: 16px; height: 16px; }
-.caption { left: var(--edge); bottom: var(--base); max-width: 36vw; }
+.caption { left: var(--edge); bottom: calc(var(--base) + 55px); max-width: 36vw; }
 .meta { gap: 17px; font-size: 13px; color: #e0e6e8; letter-spacing: .045em; }
 #count { font-variant-numeric: tabular-nums; }
 #subtitle { letter-spacing: .09em; }
@@ -127,12 +127,16 @@ h1:lang(en), h2:lang(en) { font-family: Georgia, serif; letter-spacing: -.035em;
 .heading { margin-top: 8px; }
 #info { opacity: .85; }
 #info svg { width: 18px; height: 18px; }
-.controls { bottom: var(--base); left: 50%; transform: translateX(-50%); gap: 26px; font-size: 14px; letter-spacing: .08em; }
+#tour { left: var(--edge); bottom: var(--base); font-size: 14px; font-weight: 500; }
+#tour[aria-pressed=true] { color: #ffc39c; }
+#tour[aria-pressed=false] rect, #tour[aria-pressed=true] path { display: none; }
+#tour[aria-pressed=true] circle { stroke-dasharray: none; }
+.controls { bottom: var(--base); right: var(--edge); gap: 26px; font-size: 14px; letter-spacing: .08em; }
 #gravity svg { width: 42px; height: 42px; stroke-width: 1.15; transition: transform var(--spin) var(--ease); }
 .down #gravity svg { transform: rotate(180deg); }
 #threads { position: relative; letter-spacing: .095em; }
 #threads::before { position: absolute; left: -13px; height: 14px; width: 1px; background: #ffffff66; content: ""; }
-.travel { bottom: var(--base); right: calc(var(--edge) - 7px); gap: 15px; }
+.travel { bottom: var(--base); left: 50%; transform: translateX(-50%); gap: 15px; }
 .travel svg { width: 32px; height: 32px; stroke-width: 1.05; }
 #near svg { stroke-width: 1.18; width: 77px; opacity: .87; }
 .instruments { right: calc(var(--edge) - 8px); bottom: calc(var(--base) + 55px); gap: 4px; }
@@ -207,7 +211,7 @@ input { background: #020608; width: 118px; padding: 8px 10px; }
 #list canvas { flex: none; aspect-ratio: 4/3; }
 #return { position: absolute; bottom: var(--base); right: var(--edge); font-size: 13px; opacity: .65; }
 #return:is(:focus-visible, :hover) { opacity: 1; }
-.silent :is(.mast, .instruments, .controls, .travel, .caption) { display: none; }
+.silent :is(.mast, .instruments, .controls, .travel, .caption, #tour) { display: none; }
 /* Keep keyboard focus on the rotatable work without framing the entire room. */
 @media (forced-colors: none) {
   .silent #scene:has(#stage:focus-visible) #stage { outline: none; }
@@ -254,8 +258,8 @@ input { background: #020608; width: 118px; padding: 8px 10px; }
   #threads::before { left: -9px; }
 }
 
-@media (max-width: 740px) and (orientation: portrait) {
-  :root { --edge: 20px; --base: max(22px, env(safe-area-inset-bottom)); }
+@media (max-width: 740px) and (orientation: portrait), (max-width: 480px) {
+  :root { --edge: 20px; --base: max(22px, env(safe-area-inset-bottom)); --label: calc(var(--base) + 69px); }
   .mast { top: max(12px, env(safe-area-inset-top)); }
   .brand { font-size: 20px; gap: 6px; }
   .brand svg { width: 29px; height: 29px; }
@@ -265,20 +269,22 @@ input { background: #020608; width: 118px; padding: 8px 10px; }
   #index span { display: none; }
   #index svg { width: 18px; height: 18px; }
   #more svg { width: 23px; }
-  .caption { bottom: calc(var(--base) + 69px); max-width: calc(100vw - 143px); }
+  .caption { bottom: var(--label); max-width: calc(100vw - 143px); }
   .meta { font-size: 13px; gap: 10px; }
-  .heading { margin-top: 5px; }
+  .heading { margin-top: 12px; }
   h1 { font-size: 32px; }
   h1:lang(en) { font-size: clamp(19px, 5.25vw, 25px); line-height: 1.1; }
-  .controls { left: var(--edge); transform: none; font-size: 13px; gap: 12px; }
+  #tour { left: auto; right: calc(var(--edge) - 8px); bottom: calc(var(--label) + 44px); width: 88px; gap: 6px; font-size: 13px; }
+  #tour svg { width: 18px; height: 18px; }
+  .controls { left: var(--edge); right: auto; font-size: 13px; gap: 12px; }
   #gravity svg { width: 32px; height: 32px; }
   #gravity { gap: 6px; }
   #threads::before { display: none; }
-  .travel { gap: 0; }
+  .travel { left: auto; right: calc(var(--edge) - 7px); transform: none; gap: 0; }
   #near svg { width: 50px; }
   .travel svg { width: 27px; }
-  .instruments { bottom: calc(var(--base) + 71px); gap: 0; }
-  #strip:popover-open { width: 94vw; bottom: calc(var(--base) + 148px); }
+  .instruments { bottom: var(--label); gap: 0; }
+  #strip:popover-open { width: 94vw; bottom: calc(var(--label) + 96px); }
   #notice { font-size: 13px; bottom: 29%; text-align: center; }
   #list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   #list a { font-size: 12px; }
@@ -295,13 +301,15 @@ input { background: #020608; width: 118px; padding: 8px 10px; }
   #list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (max-height: 560px) and (orientation: landscape) {
+@media (orientation: landscape) and (width > 480px) and ((max-height: 560px) or (max-width: 740px)) {
   :root { --edge: 19px; --base: 9px; }
   .mast { top: 6px; }
   .brand { font-size: 19px; }
   .brand svg { width: 25px; height: 25px; }
   .meta { font-size: 11px; }
   .heading { margin-top: 0; }
+  .caption { bottom: 58px; }
+  #tour { font-size: 13px; }
   h1 { font-size: 27px; }
   h1:lang(en) { font-size: 21px; }
   .instruments { bottom: 58px; }
@@ -330,14 +338,20 @@ input { background: #020608; width: 118px; padding: 8px 10px; }
   #threads { letter-spacing: 0; }
 }
 
-@media (max-height: 740px) and (orientation: portrait) {
-  .caption { bottom: calc(var(--base) + 50px); }
-  .instruments { bottom: calc(var(--base) + 53px); }
-  :root { --base: max(10px, env(safe-area-inset-bottom)); }
+@media (max-height: 740px) and ((orientation: portrait) or (max-width: 480px)) {
+  :root {
+    --base: max(10px, env(safe-area-inset-bottom));
+    --label: calc(var(--base) + 50px);
+    /* Keep the sculpture clear of the tour and the wall label on short screens. */
+    --scale: min(100vw, 65dvh, 100dvh - var(--label) - 122px);
+    --stage-limit: calc(100dvh - var(--label) - 68px - var(--scale) / 2);
+  }
+  #scene { top: min(49.8%, var(--stage-limit)); }
+  .down #scene { top: min(45%, var(--stage-limit)); }
   .meta { font-size: 11px; }
 }
 
-@media (max-width: 530px) and (orientation: landscape) {
+@media (480px < width <= 580px) and (orientation: landscape) {
   .caption { max-width: 25vw; }
   .meta { gap: 5px; flex-wrap: wrap; }
   #subtitle { display: none; }

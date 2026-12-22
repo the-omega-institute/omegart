@@ -36,14 +36,26 @@ function observeFrames() {
   });
 }
 
-async function frame(page, renderer, id, deepLink = true) {
+const permanent = [
+  'hopf', 'arc-cell', 'klein', 'golden-breath', 'direction', 'research', 'books', 'studio',
+  'verification', 'outreach', 'publication', 'review', 'form-mobius', 'form-plane',
+  'form-klein', 'form-hopf', 'pascal-sail', 'fibonacci-bloom', 'chebyshev-weave',
+];
+function numberOf(id) {
+  if (id.startsWith('discover-')) return String(1000000 + Number(id.slice(9)));
+  assert(permanent.includes(id), id);
+  return String(permanent.indexOf(id) + 1).padStart(3, '0');
+}
+
+async function frame(page, renderer, id) {
   await page.locator(`html[data-renderer="${renderer}"][data-work="${id}"] canvas#stage`).waitFor();
   try {
     await page.waitForFunction(key => window.artProbe.frame === key, renderer + '/' + id);
   } catch (e) {
     throw Error(`No nonblank ${renderer} frame for ${id}: ${e.message}`);
   }
-  if (deepLink) assert.equal(new URL(page.url()).hash, '#' + id);
+  assert.equal(new URL(page.url()).hash, '#' + numberOf(id));
+  assert.equal(await page.locator('#count').innerText(), 'Nº ' + numberOf(id));
 }
 
 async function readLabel(page, id) {
@@ -57,6 +69,7 @@ async function readLabel(page, id) {
     return value;
   };
   const structure = await text('#structure');
+  assert.equal(await text('#number'), 'Nº ' + numberOf(id));
   await text('#description');
   await page.keyboard.press('Escape');
   await label.waitFor({ state: 'hidden' });
@@ -66,20 +79,24 @@ async function readLabel(page, id) {
 async function tour(page, name, renderer) {
   const click = selector => page.locator(selector).click();
   const ids = ['hopf', 'arc-cell', 'discover-1', 'klein', 'golden-breath', 'discover-2',
-    'direction', 'research', 'discover-3', 'books', 'studio', 'discover-4',
-    'verification', 'outreach', 'discover-5', 'publication', 'review', 'discover-6',
-    'form-mobius', 'form-plane', 'discover-7', 'form-klein', 'form-hopf', 'discover-8'];
+    'pascal-sail', 'fibonacci-bloom', 'discover-3', 'chebyshev-weave', 'direction', 'discover-4',
+    'research', 'books', 'discover-5', 'studio', 'verification', 'discover-6',
+    'outreach', 'publication', 'discover-7', 'review', 'form-mobius', 'discover-8',
+    'form-plane', 'form-klein', 'discover-9', 'form-hopf'];
   assert.equal(await page.title(), '相生 · Omegart');
   await click('#index');
   const links = page.locator('#collection[open] #list a');
-  assert.deepEqual(await links.evaluateAll(items => items.map(a => a.hash.slice(1))), ids);
+  const numbers = () => links.evaluateAll(items => items.map(a => a.hash.slice(1)));
+  assert.deepEqual(await numbers(), ids.slice(0, 24).map(numberOf));
   await click('#forward');
-  assert.equal(await links.first().getAttribute('href'), '#discover-9');
+  assert.deepEqual((await numbers()).slice(0, 4), ids.slice(24).map(numberOf));
   await click('#back');
-  await click('#list a[href="#form-hopf"]');
+  assert.equal(await links.first().getAttribute('href'), '#001');
+  await click('#forward');
+  await click('#list a[href="#016"]');
   await frame(page, renderer, 'form-hopf');
   await click('#prev');
-  await frame(page, renderer, 'form-klein');
+  await frame(page, renderer, 'discover-9');
   await click('#next');
   await frame(page, renderer, 'form-hopf');
   await page.reload({ waitUntil: 'networkidle' });
@@ -97,19 +114,20 @@ async function tour(page, name, renderer) {
   await click('#lang');
   assert.equal(await language.getAttribute('lang'), original);
   assert.equal(await page.locator('#title').innerText(), title);
-  if (name !== 'desktop') return ids;
+  if (name !== 'desktop') return;
   await page.keyboard.press('ArrowLeft');
-  await frame(page, renderer, 'form-klein');
+  await frame(page, renderer, 'discover-9');
   await page.keyboard.press('ArrowRight');
   await frame(page, renderer, 'form-hopf');
   for (const id of ids) {
     await click('#index');
-    await click('#list a[href="#' + id + '"]');
+    if (id === 'hopf') await click('#back');
+    if (id === 'form-plane') await click('#forward');
+    await click('#list a[href="#' + numberOf(id) + '"]');
     await frame(page, renderer, id);
     await readLabel(page, id);
   }
   console.log('Verified', ids.length, 'interleaved works and labels');
-  return ids;
 }
 
 // Run inside the page. Reset schedules a real, paused render. Read only the
@@ -189,12 +207,10 @@ async function sampleLighting(canvas, checkThreads) {
   }
 }
 
-async function lighting(page, ids) {
+async function lighting(page) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await checkIdle(page, false);
   const failures = [];
-  const permanent = ids.filter(id => !id.startsWith('discover-'));
-  assert.equal(permanent.length, 16);
   for (const id of [...permanent, 'discover-1', 'discover-2', 'discover-3', 'discover-4']) {
     await page.goto(new URL('#' + id, page.url()).href);
     await frame(page, 'webgl', id);
@@ -209,10 +225,48 @@ async function lighting(page, ids) {
   return failures;
 }
 
+async function catalogue(page, renderer, name) {
+  const field = page.locator('#position');
+  await page.locator('#index').click();
+  await field.fill('999999');
+  await page.locator('#locate').click();
+  assert(await field.evaluate(el => el.validity.customError));
+  for (const id of ['pascal-sail', 'fibonacci-bloom', 'chebyshev-weave', 'discover-9', 'discover-999999']) {
+    if (id !== 'pascal-sail') await page.locator('#index').click();
+    await field.fill(numberOf(id));
+    await page.locator('#locate').click();
+    await frame(page, renderer, id);
+    if (id.startsWith('discover-')) continue;
+    const zh = await readLabel(page, id);
+    await page.locator('#lang').click();
+    assert.notEqual(await readLabel(page, id), zh);
+    await page.locator('#lang').click();
+    await page.keyboard.press('0');
+    if (shots) {
+      await page.locator('#scene').evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+      await page.screenshot({ path: join(shots, name + '-' + id + '.png') });
+    }
+  }
+  if (name !== 'desktop') return;
+  await page.evaluate(() => localStorage.setItem('omegart', JSON.stringify({
+    last: 'discover-9', ids: ['klein', 'discover-9'],
+  })));
+  await page.reload({ waitUntil: 'networkidle' });
+  await frame(page, renderer, 'discover-999999');
+  await page.locator('#index').click();
+  assert.equal(await field.inputValue(), '1000009');
+  await page.keyboard.press('Escape');
+  await page.locator('#more').click();
+  await page.locator('#favorites').click();
+  assert.deepEqual(await page.locator('#list a').evaluateAll(items => items.map(a => a.hash)), ['#1000009', '#003']);
+  await page.locator('#list a[href="#003"]').click();
+  await frame(page, renderer, 'klein');
+}
+
 async function discoveries(page, renderer, name) {
   const click = selector => page.locator(selector).click();
   await click('#index');
-  await page.locator('#position').fill('3');
+  await page.locator('#position').fill('1000001');
   await click('#locate');
   await frame(page, renderer, 'discover-1');
   const first = await readLabel(page, 'discover-1');
@@ -220,24 +274,24 @@ async function discoveries(page, renderer, name) {
   await page.locator('#save[aria-pressed=true]').waitFor();
   await click('#next');
   await frame(page, renderer, 'klein');
-  assert.equal(await page.locator('#count').innerText(), 'Nº 004');
+  assert.equal(await page.locator('#count').innerText(), 'Nº 003');
   await click('#prev');
   await frame(page, renderer, 'discover-1');
   await click('#near');
-  await click('#strip a[href="#arc-cell"]');
+  await click('#strip a[href="#002"]');
   await frame(page, renderer, 'arc-cell');
   if (name !== 'phone') await page.reload({ waitUntil: 'networkidle' });
   await click('#more');
   await click('#favorites');
-  await click('#list a[href="#discover-1"]');
+  await click('#list a[href="#1000001"]');
   await frame(page, renderer, 'discover-1');
   assert.equal(await readLabel(page, 'discover-1'), first);
   await click('#more');
   await click('#discover');
   await page.waitForFunction(() => document.documentElement.dataset.work !== 'discover-1');
-  const random = new URL(page.url()).hash;
+  const random = await page.locator('html').getAttribute('data-work');
   await page.reload({ waitUntil: 'networkidle' });
-  await frame(page, renderer, random.slice(1));
+  await frame(page, renderer, random);
   if (name === 'phone') {
     // Storage is blocked. The bookmark survived navigation but must not survive reload.
     await click('#more');
@@ -259,7 +313,7 @@ async function loseContext(page) {
     gl.getExtension('WEBGL_lose_context').loseContext();
   });
   await frame(page, 'canvas', 'discover-4');
-  for (const id of ['verification', 'outreach', 'discover-5']) {
+  for (const id of ['research', 'books', 'discover-5']) {
     await page.locator('#next').click();
     await frame(page, 'canvas', id);
   }
@@ -366,6 +420,146 @@ async function checkIdle(page, resume = true) {
   await page.waitForFunction(n => window.artProbe.times.length > n + 1, stopped);
 }
 
+async function autoTour(browser, name, viewport, errors) {
+  // The clock applies to the whole context. Keep it separate from frame measurements.
+  const mobile = name !== 'desktop';
+  const reduced = name === 'phone';
+  const page = await browser.newPage({ locale: 'zh-CN', viewport, isMobile: mobile, hasTouch: mobile,
+    reducedMotion: reduced ? 'reduce' : 'no-preference' });
+  page.setDefaultTimeout(10000);
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('requestfailed', r => errors.push(`${r.url()} ${r.failure().errorText}`));
+  page.on('response', r => { if (r.status() >= 400) errors.push(`${r.url()} ${r.status()}`); });
+  const click = selector => page.locator(selector).click();
+  const button = page.locator('#tour');
+  const toggle = async (on = true) => {
+    if (mobile) await button.tap();
+    else await button.click();
+    assert.equal(await button.getAttribute('aria-pressed'), String(on));
+  };
+  const tick = ms => page.clock.fastForward(ms);
+  const at = async (id, running) => {
+    assert.deepEqual(await page.evaluate(() => ({
+      work: document.documentElement.dataset.work, hash: location.hash, tour: document.querySelector('#tour').ariaPressed,
+    })), { work: id, hash: '#' + numberOf(id), tour: String(running) });
+  };
+  const manual = async id => {
+    await page.locator(`html[data-work="${id}"]`).waitFor();
+    await at(id, false);
+    await tick(12000);
+    await at(id, false);
+  };
+  const advance = async (from, to) => {
+    const length = await page.evaluate(() => history.length);
+    await tick(11999);
+    await at(from, true);
+    await tick(1);
+    await at(to, true);
+    assert.equal(await page.evaluate(() => history.length), length, 'Tour added a history entry');
+  };
+
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
+  await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'));
+  await page.goto(new URL('#001', url).href, { waitUntil: 'networkidle' });
+  await manual('hopf');
+  assert.equal(await button.innerText(), '自动巡展');
+  assert.equal(await button.getAttribute('aria-keyshortcuts'), 'A');
+  await button.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  assert(await button.evaluate(el => el.matches(':focus-visible') && getComputedStyle(el).outlineStyle !== 'none'));
+  await toggle();
+  assert.equal(await page.locator('#pause').getAttribute('aria-pressed'), String(reduced));
+  await click('#pause');
+  await at('hopf', true);
+  await tick(6000);
+  await page.keyboard.press('a');
+  await manual('hopf');
+  await click('#lang');
+  assert.equal(await button.innerText(), 'Auto tour');
+  await toggle();
+  await tick(6000);
+  await toggle(false);
+  await page.keyboard.down('a');
+  await page.keyboard.down('a'); // Key repeat must not toggle the tour off.
+  await page.keyboard.up('a');
+  await advance('hopf', 'arc-cell');
+  assert.equal(await page.locator('#pause').getAttribute('aria-pressed'), String(!reduced));
+  await advance('arc-cell', 'discover-1');
+  await click('#save');
+  await advance('discover-1', 'klein');
+  await click('#index');
+  await page.locator('#position').fill('1999999');
+  await click('#locate');
+  await manual('discover-999999');
+  await toggle();
+  await advance('discover-999999', 'hopf');
+  await page.goto(new URL('#1999999', page.url()).href, { waitUntil: 'networkidle' });
+  await manual('discover-999999');
+
+  // Dialog and popover toggle events arrive asynchronously, after the click.
+  await page.evaluate(() => document.addEventListener('toggle', e => {
+    window.lastToggle = e.target.id + '/' + e.newState;
+  }, true));
+  const toggled = state => page.waitForFunction(s => window.lastToggle === s, state);
+  await toggle();
+  for (const [opener, panel, from, to] of [
+    ['#info', 'label', 'discover-999999', 'hopf'],
+    ['#more', 'options', 'hopf', 'arc-cell'],
+    ['#index', 'collection', 'arc-cell', 'discover-1'],
+    ['#near', 'strip', 'discover-1', 'klein'],
+  ]) {
+    await tick(6000);
+    await click(opener);
+    await toggled(panel + '/open');
+    await tick(24000);
+    await at(from, true);
+    await page.keyboard.press('Escape');
+    await toggled(panel + '/closed');
+    await advance(from, to);
+  }
+
+  // Headless Chromium keeps background tabs visible. Exercise the real event handler.
+  const hide = hidden => page.evaluate(hidden => {
+    Object.defineProperty(document, 'hidden', { configurable: true, value: hidden });
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: hidden ? 'hidden' : 'visible' });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, hidden);
+  await tick(6000);
+  await hide(true);
+  await tick(24000);
+  await at('klein', true);
+  await hide(false);
+  await advance('klein', 'golden-breath');
+  await click('#more');
+  await click('#favorites');
+  await click('#list a[href="#1000001"]');
+  await manual('discover-1');
+  await toggle();
+  await click('#next');
+  await manual('klein');
+  await toggle();
+  await page.keyboard.press('ArrowLeft');
+  await manual('discover-1');
+  await toggle();
+  await click('#near');
+  await click('#strip a[href="#002"]');
+  await manual('arc-cell');
+  await toggle();
+  const stage = page.locator('#stage');
+  const { x, y, width, height } = await stage.boundingBox();
+  await page.mouse.move(x + width / 2, y + height / 2);
+  await page.mouse.down();
+  await page.mouse.move(x + width * 0.7, y + height * 0.6, { steps: 5 });
+  await page.mouse.up();
+  await manual('arc-cell');
+  await toggle();
+  await page.reload({ waitUntil: 'networkidle' });
+  await manual('arc-cell');
+  await page.close();
+  console.log('Verified automatic tour, reading pauses and manual takeover');
+}
+
 async function visit(page, name, renderer) {
   page.setDefaultTimeout(10000);
   await page.addInitScript(observeFrames);
@@ -381,7 +575,7 @@ async function visit(page, name, renderer) {
     });
   }
   await page.goto(reduced ? new URL('#discover-1bad', url).href : url, { waitUntil: 'networkidle' });
-  await frame(page, renderer, 'hopf', reduced);
+  await frame(page, renderer, 'hopf');
   const ready = await page.evaluate(() => window.artProbe.ready);
   assert(ready < 5000, `First nonblank Hopf frame took ${ready} ms`);
   const device = await page.locator('#stage').evaluate((canvas, mode) => {
@@ -408,9 +602,10 @@ async function visit(page, name, renderer) {
   await exhibition(page, name);
   await orbit(page, name !== 'desktop');
   await checkIdle(page);
-  const ids = await tour(page, name, renderer);
+  await tour(page, name, renderer);
+  await catalogue(page, renderer, name);
   await discoveries(page, renderer, name);
-  const failures = renderer === 'webgl' ? await lighting(page, ids) : [];
+  const failures = renderer === 'webgl' ? await lighting(page) : [];
   if (name === 'desktop') await loseContext(page);
   assert.equal(failures.length, 0, `Lighting, thread visibility or restoration failed for ${failures.join(', ')}`);
 }
@@ -431,6 +626,7 @@ for (const [name, width, height, mode] of [
     page.on('requestfailed', r => errors.push(`${r.url()} ${r.failure().errorText}`));
     page.on('response', r => { if (r.status() >= 400) errors.push(`${r.url()} ${r.status()}`); });
     await visit(page, name, mode);
+    await autoTour(browser, name, page.viewportSize(), errors);
     assert.deepEqual(errors, []);
     console.log('PASS', name);
   } catch (e) {

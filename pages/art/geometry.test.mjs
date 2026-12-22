@@ -145,6 +145,57 @@ function stroke(group) {
   closedSurface(group)
 }
 
+test('Pascal’s sail has a stitched cell at every odd entry and nowhere else', () => {
+  const group = sculpture(THREE, works.find(w => w.id === 'pascal-sail'))
+  const { attributes: { position }, userData: { paths } } = lines(group)
+  // All strands of a stitch start at one apex. Recover the grid after fitting.
+  const tips = paths.filter(p => p.steps > 1).map(p => vector(position, p.first))
+  const bounds = new THREE.Box3().setFromPoints(tips)
+  const grid = new Set()
+  for (const tip of tips) {
+    const n = 15 * (bounds.max.y - tip.y) / (bounds.max.y - bounds.min.y)
+    const k = (n + 15 * tip.x / bounds.max.x) / 2
+    assert(Math.abs(n - Math.round(n)) < 1e-5 && Math.abs(k - Math.round(k)) < 1e-5)
+    grid.add([Math.round(n), Math.round(k)].join(','))
+  }
+  // The bits of k must be a subset of the bits of n for choose(n,k) to be odd.
+  const expected = new Set()
+  for (let n = 0; n < 16; n++) {
+    for (let k = 0; k <= n; k++) if ((k & n) === k) expected.add([n, k].join(','))
+  }
+  assert.deepEqual(grid, expected)
+  dispose(group)
+})
+
+test('Fibonacci bloom has three, five and eight distinct petal tips from the centre out', () => {
+  const group = sculpture(THREE, works.find(w => w.id === 'fibonacci-bloom'))
+  const { attributes: { position }, userData: { paths } } = lines(group)
+  const rings = new Map()
+  for (const { first, steps } of paths) {
+    const tip = vector(position, first + steps)
+    const radius = Math.round(Math.hypot(tip.x, tip.y) * 1e5)
+    if (!rings.has(radius)) rings.set(radius, new Set())
+    rings.get(radius).add(Math.round(Math.atan2(tip.y, tip.x) * 1e5))
+  }
+  const radii = [...rings.keys()].sort((a, b) => a - b)
+  assert.deepEqual(radii.map(r => rings.get(r).size), [3, 5, 8])
+  dispose(group)
+})
+
+test('Chebyshev ribbon separates the two strands at all three projected crossings', () => {
+  const group = sculpture(THREE, works.find(w => w.id === 'chebyshev-weave'))
+  const { attributes: { position }, userData: { paths } } = lines(group)
+  const { first, steps } = paths[(paths.length - 1) / 2]
+  // At angles kπ/12, T3 and T4 agree in pairs but T5 changes sign.
+  const sample = k => vector(position, first + k * steps / 12)
+  for (const [a, b] of [[1, 7], [2, 10], [5, 11]]) {
+    const p = sample(a), q = sample(b)
+    assert(Math.hypot(p.x - q.x, p.y - q.y) < 1e-6)
+    assert(p.z * q.z < 0 && Math.abs(p.z - q.z) > 0.2)
+  }
+  dispose(group)
+})
+
 function facets(group) {
   const vertices = closedSurface(group)
   assert.equal(vertices.size, 12)
@@ -154,7 +205,6 @@ function facets(group) {
 for (const invalid of [0, -1, 1.5, NaN, 1000000]) {
   assert.throws(() => discovery(invalid), RangeError)
 }
-assert.equal(new Set(works.map(w => w.id)).size, 16)
 const seen = new Uint8Array(1000000)
 for (let n = 1; n <= 999999; n++) {
   const i = n - 1
@@ -186,16 +236,55 @@ for (const work of [...works, ...samples]) {
 }
 console.log('Checked 999999 distinct parameter addresses and', works.length + samples.length, 'sculptures')
 
-const { at, position, size } = exhibition(works)
-assert.equal(size, 1000015)
-for (const id of ['bad', 'discover-0', 'discover-01', 'discover-1bad', 'discover-1000000']) {
-  assert.equal(position(id), 0)
-}
-assert.equal(at(3).id, 'discover-1')
-assert.equal(at(4).id, 'klein')
-assert.equal(at(24).id, 'discover-8')
-assert.equal(at(25).id, 'discover-9')
-assert.equal(at(size).id, 'discover-999999')
-for (const i of [...Array.from({ length: 25 }, (_, n) => n + 1), 29, 13078, size]) {
-  assert.equal(position(at(i).id), i)
-}
+// A published catalogue number must keep resolving to its original sculpture
+// even if the curator moves it or inserts another work before it.
+const published = [
+  'hopf', 'arc-cell', 'klein', 'golden-breath', 'direction', 'research', 'books', 'studio',
+  'verification', 'outreach', 'publication', 'review', 'form-mobius', 'form-plane',
+  'form-klein', 'form-hopf', 'pascal-sail', 'fibonacci-bloom', 'chebyshev-weave',
+]
+test('permalinks survive reordering and a new acquisition', () => {
+  assert.equal(works.length, published.length)
+  const extra = { id: 'next-work', number: published.length + 1 }
+  for (const catalogue of [works, [extra, ...works.toReversed()]]) {
+    const { at, position, size } = exhibition(catalogue)
+    assert.equal(size, catalogue.length + 999999)
+    for (const [i, id] of published.entries()) {
+      const slot = position(String(i + 1).padStart(3, '0'))
+      assert.ok(slot > 0, id)
+      assert.equal(position(id), slot)
+      assert.equal(at(slot).id, id)
+      assert.equal(at(slot).number, i + 1)
+    }
+    if (catalogue !== works) assert.equal(at(position(String(extra.number))), extra)
+    for (let n = 1; n <= 999999; n++) {
+      const slot = position(String(1000000 + n))
+      assert.equal(slot, position('discover-' + n))
+      assert.equal(slot, n <= Math.floor(catalogue.length / 2) ? 3 * n : catalogue.length + n)
+    }
+    for (const i of [...Array.from({ length: 32 }, (_, j) => j + 1), 13078, size]) {
+      const work = at(i)
+      assert.equal(position(work.id), i)
+      assert.equal(position(String(work.number)), i)
+      if (work.id.startsWith('discover-')) assert.equal(work.number, 1000000 + Number(work.id.slice(9)))
+    }
+    assert.equal(at(size).id, 'discover-999999')
+  }
+})
+
+test('unassigned numbers and malformed links do not resolve', () => {
+  const { position } = exhibition(works)
+  for (const id of ['bad', 'discover-0', 'discover-01', 'discover-1bad', 'discover-1000000',
+    '000', '999999', '001x', '1.5', '-1', '1e2', '1000000', '2000000', '', null, 1]) {
+    assert.equal(position(id), 0)
+  }
+})
+
+test('reject ambiguous catalogue entries', () => {
+  const number = published.length + 1
+  for (const entry of [{ id: 'hopf', number }, { id: 'x', number: 1 },
+    { id: 'discover-5', number }, { id: '120', number }, { id: 'x' }, { number },
+    { id: 'x', number: 1000001 }, { id: 'x', number: -1 }, { id: 'x', number: 1.5 }]) {
+    assert.throws(() => exhibition([...works, entry]), RangeError)
+  }
+})
