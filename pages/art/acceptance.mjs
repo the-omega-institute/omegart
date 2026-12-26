@@ -386,6 +386,80 @@ async function exhibition(page, name) {
   await settle();
 }
 
+async function viewportGestures(page) {
+  const session = await page.context().newCDPSession(page);
+  const touch = (type, touchPoints) => session.send('Input.dispatchTouchEvent', { type, touchPoints });
+  const scale = () => page.evaluate(() => visualViewport.scale);
+  const tap = selector => page.locator(selector).tap();
+  await page.evaluate(() => {
+    document.addEventListener('touchstart', event => {
+      if (event.touches.length > 1) window.artProbe.pinchCanceled = event.defaultPrevented;
+    }, { passive: true });
+  });
+  async function keepsScale(selector, doubleTap = true) {
+    const box = await page.locator(selector).boundingBox();
+    const x = Math.round(box.x + box.width / 2);
+    const y = Math.round(box.y + box.height / 2);
+    if (doubleTap) {
+      await page.touchscreen.tap(x, y);
+      await page.touchscreen.tap(x, y);
+      // Give the browser's double-tap animation time to change the visual viewport.
+      await page.waitForTimeout(400);
+      assert.equal(await scale(), 1, `Double tap on ${selector} changed viewport scale`);
+    }
+
+    const fingers = radius => [{ x: x - radius, y, id: 0 }, { x: x + radius, y, id: 1 }];
+    await page.evaluate(() => { window.artProbe.pinchCanceled = false; });
+    await touch('touchStart', fingers(10));
+    for (const radius of [19, 28, 37, 46, 55, 64, 73]) {
+      await touch('touchMove', fingers(radius));
+    }
+    await touch('touchEnd', []);
+    await page.waitForTimeout(200);
+    assert(await page.evaluate(() => window.artProbe.pinchCanceled), 'Multitouch start was not canceled');
+    assert.equal(await scale(), 1, `Pinch on ${selector} changed viewport scale`);
+  }
+
+  try {
+    await keepsScale('.exhibition');
+    await tap('#more');
+    await keepsScale('#gesture');
+    await tap('#more');
+    await tap('#info');
+    await keepsScale('#label-title');
+    await tap('#label .close');
+    await tap('#index');
+    await keepsScale('#index-title');
+    // A tap on a thumbnail opens the work. Test the pinch on the scrollable list.
+    await keepsScale('#list', false);
+    // Check the WebKit event handler. Chromium does not emit these events natively.
+    const canceled = await page.locator('#list').evaluate(list =>
+      ['gesturestart', 'gesturechange'].every(type =>
+        !list.dispatchEvent(new Event(type, { bubbles: true, cancelable: true }))));
+    assert(canceled, 'WebKit gesture events were not canceled');
+
+    const position = page.locator('#position');
+    await position.tap();
+    assert(await position.evaluate(el => el === document.activeElement && parseFloat(getComputedStyle(el).fontSize) >= 16),
+      'Touch could not focus the position field, or its text is smaller than 16px');
+    assert.equal(await scale(), 1, 'Focus changed viewport scale');
+
+    const list = page.locator('#list');
+    const { x, y, width, height } = await list.boundingBox();
+    const start = { x: Math.round(x + width / 2), y: Math.round(y + height * 0.75) };
+    const previous = await list.evaluate(el => el.scrollTop);
+    await touch('touchStart', [start]);
+    for (const fraction of [0.1, 0.2, 0.3, 0.4]) {
+      await touch('touchMove', [{ x: start.x, y: Math.round(start.y - height * fraction) }]);
+    }
+    await touch('touchEnd', []);
+    await page.waitForFunction(before => document.querySelector('#list').scrollTop > before, previous);
+    await page.keyboard.press('Escape');
+  } finally {
+    await session.detach();
+  }
+}
+
 async function orbit(page, touch) {
   const stage = page.locator('#stage');
   const snapshot = () => stage.screenshot();
@@ -612,6 +686,7 @@ async function visit(page, name, renderer) {
 
   await page.locator('#pause').click();
   await exhibition(page, name);
+  if (name === 'phone') await viewportGestures(page);
   await orbit(page, name !== 'desktop');
   await checkIdle(page);
   await tour(page, name, renderer);
