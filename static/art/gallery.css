@@ -48,6 +48,8 @@ svg {
 }
 [hidden], :root:lang(zh) .en, :root:lang(en) .zh { display: none !important; }
 main { height: 100dvh; isolation: isolate; min-height: 320px; position: relative; overflow: hidden; }
+/* Allow native scrolling while keeping touch zoom off, including inside the index. */
+:root, main, dialog, [popover], #list { touch-action: pan-x pan-y; }
 .room, .screen { position: absolute; inset: 0; pointer-events: none; }
 /* A half turn keeps the work upright. Overscan the room just enough
    to keep all four corners filled as the horizon crosses the frame. */
@@ -366,4 +368,9 @@ input { background: #020608; width: 208px; padding: 8px 10px; text-transform: up
 @media (max-width: 580px) {
   #jump-label { position: absolute; clip-path: inset(50%); }
   input { width: min(41vw, 175px); font-size: clamp(11px, 3.3vw, 13px); }
+}
+
+@media (any-pointer: coarse) {
+  /* iOS Safari can zoom the page when focusing a smaller text field. */
+  #position { font-size: max(16px, 1em); }
 }
