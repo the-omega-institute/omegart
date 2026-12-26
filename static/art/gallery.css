@@ -14,6 +14,7 @@
   --scale: min(100vw, 74dvh);
   --spin: 1.32s;
   --ease: cubic-bezier(.7, 0, .25, 1);
+  --viewport-touch-action: pan-x pan-y;
   font: 15px/1.5 Geist, "PingFang SC", "Noto Sans CJK SC", sans-serif;
   background: #101419;
   color: var(--paper);
@@ -49,7 +50,11 @@ svg {
 [hidden], :root:lang(zh) .en, :root:lang(en) .zh { display: none !important; }
 main { height: 100dvh; isolation: isolate; min-height: 320px; position: relative; overflow: hidden; }
 /* Allow native scrolling while keeping touch zoom off, including inside the index. */
-:root, main, dialog, [popover], #list { touch-action: pan-x pan-y; }
+:root, main, dialog, [popover], #list { touch-action: var(--viewport-touch-action); }
+@supports (-webkit-touch-callout: none) {
+  /* iOS WebKit suppresses double-tap zoom for manipulation. gallery.js handles pinch. */
+  :root { --viewport-touch-action: manipulation; }
+}
 .room, .screen { position: absolute; inset: 0; pointer-events: none; }
 /* A half turn keeps the work upright. Overscan the room just enough
    to keep all four corners filled as the horizon crosses the frame. */

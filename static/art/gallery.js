@@ -4,6 +4,12 @@ import { display, thumbnail, reset, magnify, motion, pause, paused, flip, isolat
 
 const $ = id => document.getElementById(id)
 const root = document.documentElement
+// iOS WebKit uses gesture events for the pinch that touch-action: manipulation allows.
+if (navigator.maxTouchPoints > 0) {
+  for (const type of ['gesturestart', 'gesturechange']) {
+    document.addEventListener(type, event => event.preventDefault(), { passive: false })
+  }
+}
 const tour = $('tour')
 const { at, position, size } = exhibition(works)
 const tourSeconds = 12

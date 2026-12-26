@@ -425,6 +425,11 @@ async function viewportGestures(page) {
     await keepsScale('#index-title');
     // A tap on a thumbnail opens the work. Test the pinch on the scrollable list.
     await keepsScale('#list', false);
+    // Check the WebKit event handler. Chromium does not emit these events natively.
+    const canceled = await page.locator('#list').evaluate(list =>
+      ['gesturestart', 'gesturechange'].every(type =>
+        !list.dispatchEvent(new Event(type, { bubbles: true, cancelable: true }))));
+    assert(canceled, 'WebKit gesture events were not canceled');
 
     const position = page.locator('#position');
     await position.tap();
