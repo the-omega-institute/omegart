@@ -391,6 +391,11 @@ async function viewportGestures(page) {
   const touch = (type, touchPoints) => session.send('Input.dispatchTouchEvent', { type, touchPoints });
   const scale = () => page.evaluate(() => visualViewport.scale);
   const tap = selector => page.locator(selector).tap();
+  await page.evaluate(() => {
+    document.addEventListener('touchstart', event => {
+      if (event.touches.length > 1) window.artProbe.pinchCanceled = event.defaultPrevented;
+    }, { passive: true });
+  });
   async function keepsScale(selector, doubleTap = true) {
     const box = await page.locator(selector).boundingBox();
     const x = Math.round(box.x + box.width / 2);
@@ -404,12 +409,14 @@ async function viewportGestures(page) {
     }
 
     const fingers = radius => [{ x: x - radius, y, id: 0 }, { x: x + radius, y, id: 1 }];
+    await page.evaluate(() => { window.artProbe.pinchCanceled = false; });
     await touch('touchStart', fingers(10));
     for (const radius of [19, 28, 37, 46, 55, 64, 73]) {
       await touch('touchMove', fingers(radius));
     }
     await touch('touchEnd', []);
     await page.waitForTimeout(200);
+    assert(await page.evaluate(() => window.artProbe.pinchCanceled), 'Multitouch start was not canceled');
     assert.equal(await scale(), 1, `Pinch on ${selector} changed viewport scale`);
   }
 
